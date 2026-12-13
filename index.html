@@ -72,9 +72,24 @@ button.sec{background:#F5E6CC;color:var(--brown);border:1px solid var(--light)}
 footer{font-size:.78rem;color:var(--muted);padding:10px 12px 0}
 @media(min-width:700px){h1{font-size:1.8rem}main{padding:18px 20px}.grid.g2{grid-template-columns:1fr 1fr}.grid.g3{grid-template-columns:1fr 1fr}.tiles{grid-template-columns:repeat(4,1fr)}}
 @media(min-width:1000px){.grid.g3{grid-template-columns:repeat(3,1fr)}body{font-size:17px}}
+/* срок доступа к ссылке */
+#expiredMsg{display:none}
+html.expired body>*{display:none!important}
+html.expired body>#expiredMsg{display:flex!important;min-height:100vh;align-items:center;justify-content:center;padding:24px 16px}
+#expiredMsg .box{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--caramel);border-radius:16px;max-width:560px;width:100%;padding:28px 24px;text-align:center;box-shadow:0 4px 18px rgba(74,44,23,.08)}
+#expiredMsg h1{color:var(--brown);font-size:1.4rem;margin:0 0 12px}
+#expiredMsg p{margin:0;font-size:1.05rem;color:var(--text)}
 </style>
+<script>
+/* Проверка срока доступа: выполняется первой, до отрисовки содержимого */
+(function(){
+  var EXPIRY=Date.parse("2026-12-23T19:38:00+01:00");
+  if(Date.now()>=EXPIRY){document.documentElement.className+=" expired";}
+})();
+</script>
 </head>
 <body>
+<div id="expiredMsg"><div class="box"><h1>Ссылка больше не действует</h1><p>Срок доступа к калькулятору истёк 23.12.2026</p></div></div>
 <header><div class="wrap">
 <h1>Меридианная: калькулятор формата «вход по билету»</h1>
 <div class="meta">
@@ -159,7 +174,7 @@ footer{font-size:.78rem;color:var(--muted);padding:10px 12px 0}
 <div class="tw" id="t-ass"></div>
 </section>
 
-<footer>Источник базовых цифр: файл Меридианная_безубыточность_билет_V4.xlsx (iiko ИТЛЕ, годовой ОПиУ 2026). Калькулятор не отправляет данные: весь расчёт идёт в вашем браузере.</footer>
+<footer>Источник базовых цифр: файл Меридианная_безубыточность_билет_V4.xlsx (iiko ИТЛЕ, годовой ОПиУ 2026). Калькулятор не отправляет данные: весь расчёт идёт в вашем браузере.<br>Ссылка действует до 23.12.2026</footer>
 </div></main>
 
 <div id="bar"><div class="in">
@@ -508,7 +523,7 @@ function buildHist(){
  ];
  $("t-hist").innerHTML=tbl(["Показатель (зал, iiko)","Июль 2026","Август 2026","Окт–ноя 2026"],rows);
 }
-if(typeof document!=="undefined"){buildControls();syncControls();buildAssump();addMarks();buildHist();$("paug").addEventListener("click",function(){applyPreset("aug");});$("paut").addEventListener("click",function(){applyPreset("aut");});render();}
+if(typeof document!=="undefined"&&document.documentElement.className.indexOf("expired")<0){buildControls();syncControls();buildAssump();addMarks();buildHist();$("paug").addEventListener("click",function(){applyPreset("aug");});$("paut").addEventListener("click",function(){applyPreset("aut");});render();}
 </script>
 </body>
 </html>
