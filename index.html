@@ -58,6 +58,17 @@ ul{margin:0;padding-left:20px}li{margin:0 0 6px;font-size:.92rem}
 #bar .p{font-size:1.3rem;font-weight:700}
 #bar .p.neg{color:#FFB199!important}
 #bar .s{font-size:.8rem;opacity:.92}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button.sec{background:#F5E6CC;color:var(--brown);border:1px solid var(--light)}
+.mk{position:relative;height:17px;margin-top:-3px}
+.mk span{position:absolute;transform:translateX(-50%);font-size:.68rem;color:var(--brown);white-space:nowrap;line-height:1}
+.mk span:before{content:"";display:block;width:2px;height:6px;background:var(--brown);margin:0 auto 1px}
+.cmp .rw{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;margin:0 0 11px}
+.cmp .hd{display:flex;justify-content:space-between;gap:10px;font-size:.88rem}
+.cmp .hd b{white-space:nowrap}
+.cmp .tr{background:#F3E3C8;border-radius:8px;height:20px;position:relative}
+.cmp .fl{height:100%;border-radius:8px}
+@media(min-width:700px){.cmp .rw{grid-template-columns:300px 1fr;align-items:center}.cmp .hd{display:contents}.cmp .hd span{text-align:right}.cmp .hd b{grid-column:auto;order:3;margin-left:8px}.cmp .rw{grid-template-columns:300px 1fr 90px}}
 footer{font-size:.78rem;color:var(--muted);padding:10px 12px 0}
 @media(min-width:700px){h1{font-size:1.8rem}main{padding:18px 20px}.grid.g2{grid-template-columns:1fr 1fr}.grid.g3{grid-template-columns:1fr 1fr}.tiles{grid-template-columns:repeat(4,1fr)}}
 @media(min-width:1000px){.grid.g3{grid-template-columns:repeat(3,1fr)}body{font-size:17px}}
@@ -83,7 +94,7 @@ footer{font-size:.78rem;color:var(--muted);padding:10px 12px 0}
 <div class="card"><h3>Меню и корзина гостя</h3><div id="c-menu"></div><p class="note" id="menuNote"></p></div>
 <div class="card"><h3>Целевая загрузка столов по слотам</h3><div id="c-load"></div></div>
 <div class="card"><h3>Зал</h3><div id="c-hall"></div></div>
-<div class="card"><h3>Постоянные расходы</h3><div id="c-fix"></div><p class="note" id="fixNote"></p><button id="reset" type="button">Сбросить к V4</button></div>
+<div class="card"><h3>Постоянные расходы</h3><div id="c-fix"></div><p class="note" id="fixNote"></p><div class="btns"><button id="paug" class="sec" type="button">Август 2026 (факт)</button><button id="paut" class="sec" type="button">Окт–ноя 2026 (факт)</button><button id="reset" type="button">Сбросить к V4</button></div><p class="note" style="margin-top:8px">Пресеты ставят только загрузку столов по слотам, как в факте iiko. Остальные параметры не меняются.</p></div>
 </div>
 </section>
 
@@ -91,6 +102,15 @@ footer{font-size:.78rem;color:var(--muted);padding:10px 12px 0}
 <h2>Итог месяца</h2>
 <p class="verdict" id="verdict"></p>
 <div class="tiles" id="tiles"></div>
+</section>
+
+<section id="cmpSec">
+<h2>Ориентир для маркетинга: посадки на стол в день</h2>
+<p class="note">Что зал реально уже брал. Полоса «Текущий сценарий» пересчитывается при движении ползунков; «Точка безубыточности» — сколько нужно посадок для нуля при текущих ценах билета, наценке и корзине.</p>
+<div class="card cmp" id="cmp"></div>
+<div class="callout" id="cmpNote"></div>
+<div class="tw" style="margin-top:12px" id="t-hist"></div>
+<p class="note" style="margin-top:8px">Источник: iiko ИТЛЕ, Меридианная (сервер «meridian»), июль–август и октябрь–ноябрь 2026, дата выгрузки 13.12.2026; файл Меридианная_безубыточность_билет_V5.xlsx, лист «Загрузка лето». Число столов 50 — оценка по iiko.</p>
 </section>
 
 <section>
@@ -254,9 +274,9 @@ var CTL=[
  {k:"t3",box:"c-tick",slot:3,min:0,max:1000,step:10,sc:1,dec:0,u:"₽"},
  {k:"markup",box:"c-menu",label:"Наценка на меню к себестоимости",min:0,max:400,step:5,sc:100,dec:0,u:"%",hint:"100 % значит цена = 2 × себестоимость"},
  {k:"basket",box:"c-menu",label:"Корзина гостя к факту (что и сколько заказывает)",min:50,max:150,step:5,sc:100,dec:0,u:"%",hint:"100 % = тот же набор блюд, что сейчас; в V4 сценарии 85 %, 100 %, 115 %"},
- {k:"l1",box:"c-load",slot:1,min:10,max:100,step:1,sc:100,dec:0,u:"%",hint:"Загрузка = посадок на стол ÷ максимум посадок в слоте"},
- {k:"l2",box:"c-load",slot:2,min:10,max:100,step:1,sc:100,dec:0,u:"%"},
- {k:"l3",box:"c-load",slot:3,min:10,max:100,step:1,sc:100,dec:0,u:"%"},
+ {k:"l1",box:"c-load",slot:1,min:10,max:100,step:0.1,sc:100,dec:1,u:"%",hint:"Загрузка = посадок на стол ÷ максимум посадок в слоте"},
+ {k:"l2",box:"c-load",slot:2,min:10,max:100,step:0.1,sc:100,dec:1,u:"%"},
+ {k:"l3",box:"c-load",slot:3,min:10,max:100,step:0.1,sc:100,dec:1,u:"%"},
  {k:"limit",box:"c-hall",label:"Лимит посадки (гость за столом не более)",min:1,max:4,step:0.5,sc:1,dec:1,u:"ч",hint:"Максимум посадок = часы слота ÷ лимит"},
  {k:"tables",box:"c-hall",label:"Число столов",min:20,max:100,step:1,sc:1,dec:0,u:"шт.",hint:"Оценка по номерам столов в чеках iiko; план зала не подтверждён"},
  {k:"gpt",box:"c-hall",label:"Гостей за столом за посадку",min:1,max:4,step:0.05,sc:1,dec:2,u:"чел.",hint:"Факт iiko окт–ноя: 1,93"},
@@ -399,6 +419,7 @@ function render(){
   r.slots.map(function(s,i){return[slotName(i+1),fmt(s.ticket),fmt(s.maxSeat,1),pc(s.loadFact),pc(s.loadScn),r.ok?pc(s.load0):dash,r.ok?pc(s.load1):dash,fmt(s.seatScn,2),r.ok?fmt(s.seat0,2):dash];}));
  $("t-slot2").innerHTML=tbl(["Слот","Факт","Ваша модель","Для нуля","Для текущей прибыли"],
   r.slots.map(function(s,i){return[slotName(i+1),fmt(s.gFact,1),fmt(s.gScn,1),r.ok?fmt(s.g0,1):dash,r.ok?fmt(s.g1,1):dash];}));
+ renderCmp(r);
  $("ch1").innerHTML=barChart(r);
  $("ch2").innerHTML=lineChart();
  var g=1+P.fixedGrowth;
@@ -430,7 +451,64 @@ function buildAssump(){
   ["Посадка = заказ зала в iiko","","Допущение: раздельные счета за одним столом могут завышать число посадок"]
  ]);
 }
-if(typeof document!=="undefined"){buildControls();syncControls();buildAssump();render();}
+
+/* ---------- ориентир: август 2026 (факт iiko, V5 «Загрузка лето») ---------- */
+var HIST={
+ aug:{name:"Август 2026 (факт)",loads:[0.442258064516129,0.44030303030303,0.565925925925926],seats:3.19935483870968,load:0.45705069124424,guests:303.483870967742,check:2173.63321641156,gSlot:[166.612903225806,125.318181818182,165.111111111111]},
+ jul:{name:"Июль 2026 (факт)",seats:2.9,load:0.414285714285714,guests:273.41935483871,check:2134.03474398301},
+ aut:{name:"Октябрь–ноябрь 2026 (факт)",loads:[0.370409836065574,0.295658914728682,0.452592592592593],seats:2.50754098360656,load:0.358220140515223,guests:241.540983606557,check:2122.11388692819,gSlot:[142.918032786885,83.2790697674419,135.277777777778]}
+};
+function applyPreset(key){
+ var l=HIST[key].loads;
+ P.l1=l[0];P.l2=l[1];P.l3=l[2];
+ syncControls();render();
+}
+function addMarks(){
+ ["l1","l2","l3"].forEach(function(k,i){
+  var el=$("r-"+k),v=HIST.aug.loads[i]*100,min=10,max=100;
+  var m=document.createElement("div");m.className="mk";
+  var s=document.createElement("span");
+  s.style.left="calc("+((v-min)/(max-min))+" * (100% - 20px) + 10px)";
+  s.textContent="авг "+fmt(v,1)+NB+"%";
+  s.title="Август 2026: загрузка "+fmt(v,1)+" %";
+  m.appendChild(s);
+  el.parentNode.insertBefore(m,el.nextSibling);
+ });
+}
+function renderCmp(r){
+ var items=[
+  ["Текущий сценарий",r.seatDayScnPerTable,"#C8702A"],
+  ["Август 2026 (факт)",HIST.aug.seats,"#8B5A2B"],
+  ["Июль 2026 (факт)",HIST.jul.seats,"#A67C52"],
+  ["Октябрь–ноябрь 2026 (факт)",HIST.aut.seats,"#E0B07A"],
+  ["Точка безубыточности нового формата",r.ok?r.seatsDay0:NaN,"#A63A1E"]
+ ];
+ var mx=Math.max(r.maxDay,r.seatDayScnPerTable,r.ok?r.seatsDay0:0)*1.0;
+ var h="";
+ items.forEach(function(it){
+  var w=isFinite(it[1])?Math.max(0,Math.min(100,it[1]/mx*100)):0;
+  h+='<div class="rw"><div class="hd"><span>'+it[0]+'</span><b>'+(isFinite(it[1])?fmt(it[1],2):DASH)+'</b></div><div class="tr"><div class="fl" style="width:'+w.toFixed(2)+'%;background:'+it[2]+'"></div></div></div>';
+ });
+ $("cmp").innerHTML=h+'<div class="note" style="margin:0">Посадок на стол в день. Шкала до '+fmt(mx,1)+' — максимум посадок на стол в день при текущем лимите посадки. Гостей за столом в модели '+fmt(P.gpt,2)+' (факт окт–ноя); в августе было '+fmt(1.89715668481549,2)+'.</div>';
+ var d=r.seatDayScnPerTable-HIST.aug.seats;
+ var note="Текущий сценарий: "+fmt(r.seatDayScnPerTable,2)+" посадки на стол в день, "+fmt(r.scGuestsDay,1)+" гостей зала в день, прибыль "+fmt(r.profit/1000,1)+" тыс. ₽ в месяц. ";
+ note+= Math.abs(d)<0.005 ? "Это совпадает с августом ("+fmt(HIST.aug.seats,2)+")." : d>0 ? "Это на "+fmt(d,2)+" посадки больше, чем в августе ("+fmt(HIST.aug.seats,2)+")." : "Это на "+fmt(-d,2)+" посадки меньше, чем в августе ("+fmt(HIST.aug.seats,2)+").";
+ if(r.ok){var z=r.seatsDay0-HIST.aug.seats;note+= z>0?" До точки безубыточности ("+fmt(r.seatsDay0,2)+") августу не хватало "+fmt(z,2)+" посадки на стол в день.":" Августовский уровень уже не ниже точки безубыточности ("+fmt(r.seatsDay0,2)+").";}
+ $("cmpNote").textContent=note;
+}
+function buildHist(){
+ var rows=[
+  ["Посадок на стол в день",fmt(HIST.jul.seats,2),fmt(HIST.aug.seats,2),fmt(HIST.aut.seats,2)],
+  ["Загрузка столов за день, %",pc(HIST.jul.load),pc(HIST.aug.load),pc(HIST.aut.load)],
+  ["Гостей зала в день, чел.",fmt(HIST.jul.guests,1),fmt(HIST.aug.guests,1),fmt(HIST.aut.guests,1)],
+  ["Средний чек на гостя зала, ₽",fmt(HIST.jul.check,0),fmt(HIST.aug.check,0),fmt(HIST.aut.check,0)],
+  ["Загрузка, слот 1: до 17:00, все дни, %","",pc(HIST.aug.loads[0]),pc(HIST.aut.loads[0])],
+  ["Загрузка, слот 2: будни и вс после 17:00, %","",pc(HIST.aug.loads[1]),pc(HIST.aut.loads[1])],
+  ["Загрузка, слот 3: пт–сб после 17:00, %","",pc(HIST.aug.loads[2]),pc(HIST.aut.loads[2])]
+ ];
+ $("t-hist").innerHTML=tbl(["Показатель (зал, iiko)","Июль 2026","Август 2026","Окт–ноя 2026"],rows);
+}
+if(typeof document!=="undefined"){buildControls();syncControls();buildAssump();addMarks();buildHist();$("paug").addEventListener("click",function(){applyPreset("aug");});$("paut").addEventListener("click",function(){applyPreset("aut");});render();}
 </script>
 </body>
 </html>
