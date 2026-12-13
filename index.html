@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#C8702A">
+<title>Меридианная: калькулятор формата «вход по билету»</title>
+<style>
+:root{--bg:#FBF3E6;--card:#FFFBF4;--line:#E8D5B7;--caramel:#C8702A;--brown:#8B5A2B;--light:#E0B07A;--text:#4A2C17;--muted:#8A6A4F;--neg:#A63A1E;--pos:#3F7A3A}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;padding-bottom:110px}
+header{background:linear-gradient(135deg,#C8702A,#8B5A2B);color:#FFF6E8;padding:22px 16px 18px}
+.wrap{max-width:1180px;margin:0 auto}
+h1{margin:0 0 8px;font-size:1.45rem;line-height:1.2}
+.meta{font-size:.88rem;opacity:.95;display:grid;gap:2px}
+main{padding:14px 12px}
+section{margin:0 0 18px}
+h2{font-size:1.2rem;margin:20px 0 10px;color:var(--brown)}
+h3{font-size:1rem;margin:0 0 10px;color:var(--brown)}
+.note{font-size:.85rem;color:var(--muted);margin:0 0 10px}
+.grid{display:grid;gap:12px;grid-template-columns:1fr}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.ctl{margin-bottom:16px}
+.ctl:last-child{margin-bottom:0}
+.ctl .top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px}
+.ctl label{font-size:.92rem;flex:1}
+.ctl .num{display:flex;align-items:center;gap:4px;white-space:nowrap}
+.ctl input[type=number]{width:84px;font:inherit;font-weight:600;color:var(--text);background:#fff;border:1px solid var(--light);border-radius:8px;padding:6px 8px;text-align:right}
+.ctl .u{font-size:.85rem;color:var(--muted);min-width:34px}
+.ctl .hint{font-size:.78rem;color:var(--muted);margin-top:2px}
+input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--caramel);background:transparent}
+.sw{display:flex;gap:10px;align-items:center;font-size:.92rem}
+.sw input{width:22px;height:22px;accent-color:var(--caramel)}
+button{font:inherit;font-weight:600;background:var(--caramel);color:#fff;border:0;border-radius:10px;padding:11px 18px;cursor:pointer;min-height:44px}
+button:active{background:var(--brown)}
+.verdict{font-size:1.02rem;margin:0 0 12px;font-weight:600}
+.tiles{display:grid;gap:10px;grid-template-columns:repeat(2,1fr)}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.tile .v{font-size:1.45rem;font-weight:700;color:var(--caramel);line-height:1.15}
+.tile .l{font-size:.82rem;margin-top:2px}
+.tile .d{font-size:.75rem;color:var(--muted);margin-top:4px}
+.neg{color:var(--neg)!important}.pos{color:var(--pos)!important}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:.86rem}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+th{background:#F5E6CC;color:var(--brown);font-weight:600}
+th:first-child,td:first-child{text-align:left;min-width:150px}
+tr:last-child td{border-bottom:0}
+.callout{background:#F8E7CB;border-left:4px solid var(--caramel);border-radius:8px;padding:10px 12px;margin:12px 0;font-size:.92rem}
+.leg{display:flex;flex-wrap:wrap;gap:10px;font-size:.8rem;margin-bottom:6px}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+svg{width:100%;height:auto;display:block}
+ul{margin:0;padding-left:20px}li{margin:0 0 6px;font-size:.92rem}
+#bar{position:fixed;left:0;right:0;bottom:0;background:#4A2C17;color:#FFF6E8;padding:10px 14px calc(10px + env(safe-area-inset-bottom));z-index:10;box-shadow:0 -2px 10px rgba(74,44,23,.25)}
+#bar .in{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}
+#bar .p{font-size:1.3rem;font-weight:700}
+#bar .p.neg{color:#FFB199!important}
+#bar .s{font-size:.8rem;opacity:.92}
+footer{font-size:.78rem;color:var(--muted);padding:10px 12px 0}
+@media(min-width:700px){h1{font-size:1.8rem}main{padding:18px 20px}.grid.g2{grid-template-columns:1fr 1fr}.grid.g3{grid-template-columns:1fr 1fr}.tiles{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:1000px){.grid.g3{grid-template-columns:repeat(3,1fr)}body{font-size:17px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Меридианная: калькулятор формата «вход по билету»</h1>
+<div class="meta">
+<span>ИTLE Стейк-кафе Меридианная («Стейки и Фемели»), Казань</span>
+<span>Период базы: октябрь–ноябрь 2026 (61 день)</span>
+<span>Источник: iiko ИТЛЕ (сервер «meridian») и годовой ОПиУ 2026; расчёт V4</span>
+<span>Дата: 13.12.2026 · суммы в ₽ и тыс. ₽ за месяц · прибыль точки до расходов УК и цехов</span>
+</div></div></header>
+<main><div class="wrap">
+
+<section>
+<h2>Параметры</h2>
+<p class="note">Стартовые значения равны расчёту V4. Всё, что вы меняете, действует только в вашем браузере и нигде не сохраняется.</p>
+<div class="grid g3">
+<div class="card"><h3>Цена билета по времени прихода, ₽ на гостя</h3><div id="c-tick"></div>
+<div class="sw"><input type="checkbox" id="sunSat"><label for="sunSat">Вечер воскресенья считать как пятницу и субботу</label></div></div>
+<div class="card"><h3>Меню и корзина гостя</h3><div id="c-menu"></div><p class="note" id="menuNote"></p></div>
+<div class="card"><h3>Целевая загрузка столов по слотам</h3><div id="c-load"></div></div>
+<div class="card"><h3>Зал</h3><div id="c-hall"></div></div>
+<div class="card"><h3>Постоянные расходы</h3><div id="c-fix"></div><p class="note" id="fixNote"></p><button id="reset" type="button">Сбросить к V4</button></div>
+</div>
+</section>
+
+<section>
+<h2>Итог месяца</h2>
+<p class="verdict" id="verdict"></p>
+<div class="tiles" id="tiles"></div>
+</section>
+
+<section>
+<h2>Модель против факта</h2>
+<div class="tw" id="t-cmp"></div>
+</section>
+
+<section>
+<h2>Что нужно набрать: ноль и текущая прибыль</h2>
+<div class="tw" id="t-need"></div>
+<div class="callout" id="fit"></div>
+</section>
+
+<section>
+<h2>По слотам: загрузка и посадки на стол</h2>
+<div class="tw" id="t-slot1"></div>
+<h2>По слотам: гостей зала в день, чел.</h2>
+<div class="tw" id="t-slot2"></div>
+</section>
+
+<section>
+<h2>Графики</h2>
+<div class="grid g2">
+<div class="card"><h3>Загрузка столов по слотам, %</h3>
+<div class="leg"><span><i style="background:#8B5A2B"></i>Факт</span><span><i style="background:#C8702A"></i>Ваша модель</span><span><i style="background:#E0B07A"></i>Нужно для нуля</span></div>
+<div id="ch1"></div></div>
+<div class="card"><h3>Прибыль точки от загрузки столов, млн ₽ в месяц</h3>
+<div class="leg"><span><i style="background:#C8702A"></i>Модель: все слоты загружены одинаково</span><span><i style="background:#8B5A2B"></i>Факт окт–ноя (пунктир)</span></div>
+<div id="ch2"></div></div>
+</div>
+</section>
+
+<section>
+<h2>Постоянные расходы точки, тыс. ₽ в месяц</h2>
+<div class="tw" id="t-fix"></div>
+<p class="note">Эквайринг и комиссия агрегаторов в постоянные расходы не входят: они считаются процентом от выручки. Расходы УК и цехов не распределены.</p>
+</section>
+
+<section>
+<h2>Как считаем</h2>
+<div class="card"><ul id="how"></ul></div>
+</section>
+
+<section>
+<h2>Что факт, а что допущение</h2>
+<div class="tw" id="t-ass"></div>
+</section>
+
+<footer>Источник базовых цифр: файл Меридианная_безубыточность_билет_V4.xlsx (iiko ИТЛЕ, годовой ОПиУ 2026). Калькулятор не отправляет данные: весь расчёт идёт в вашем браузере.</footer>
+</div></main>
+
+<div id="bar"><div class="in">
+<span class="p" id="bProfit"></span>
+<span class="s" id="bRest"></span>
+</div></div>
+
+<script>
+/*CORE-START*/
+var ROWS=[
+ {dow:"Понедельник",period:"до 17:00",days:9,guests:970,seats:566},
+ {dow:"Понедельник",period:"после 17:00",days:9,guests:622,seats:331},
+ {dow:"Вторник",period:"до 17:00",days:8,guests:1038,seats:552},
+ {dow:"Вторник",period:"после 17:00",days:8,guests:699,seats:355},
+ {dow:"Среда",period:"до 17:00",days:8,guests:1052,seats:579},
+ {dow:"Среда",period:"после 17:00",days:8,guests:642,seats:347},
+ {dow:"Четверг",period:"до 17:00",days:9,guests:1180,seats:661},
+ {dow:"Четверг",period:"после 17:00",days:9,guests:701,seats:392},
+ {dow:"Пятница",period:"до 17:00",days:9,guests:1005,seats:555},
+ {dow:"Пятница",period:"после 17:00",days:9,guests:1207,seats:583},
+ {dow:"Суббота",period:"до 17:00",days:9,guests:1793,seats:834},
+ {dow:"Суббота",period:"после 17:00",days:9,guests:1228,seats:639},
+ {dow:"Воскресенье",period:"до 17:00",days:9,guests:1680,seats:772},
+ {dow:"Воскресенье",period:"после 17:00",days:9,guests:917,seats:482}
+];
+var K={basket:568.363005235413,loss:0.045854955805348,tax:0.015,acq:0.0145152391299196,agg:0.0174094466161607,
+ hallShare:0.932177654055422,guestsMonth:7881.40710382514,fixed:7249326.69,
+ factMenuPerGuest:2108.94679299,factMarginPerGuest:1415.55986175187,factProfit:3907276.86030089,factRevenue:16621468.2358607,
+ factHallRevPerSeat:31267226.01/7648,dowPerMonth:365/12/7,daysMonth:365/12,open:9,close:23,split:17};
+var DEF={markup:1,basket:1,t1:200,t2:300,t3:400,l1:0.6,l2:0.6,l3:0.7,limit:2,tables:50,gpt:1.92651673640167,fixedGrowth:0,sunSat:false,ceiling:0.85};
+function slotOf(r,sunSat){
+ if(r.period==="до 17:00")return 1;
+ var sat=r.dow==="Пятница"||r.dow==="Суббота"||(r.dow==="Воскресенье"&&sunSat);
+ return sat?3:2;
+}
+function calc(p){
+ var tickets=[p.t1,p.t2,p.t3],loads=[p.l1,p.l2,p.l3];
+ var varShare=1-K.tax-K.acq-K.agg,tShare=1-K.tax-K.acq;
+ var menuRev=K.basket*p.basket*(1+p.markup),cost=K.basket*p.basket*(1+K.loss);
+ var mDel=menuRev*varShare-cost;
+ var mSlot=tickets.map(function(t){return mDel+t*tShare;});
+ var fixed=K.fixed*(1+p.fixedGrowth);
+ var delGuests=K.guestsMonth*(1-K.hallShare),mdel=mDel*delGuests;
+ var hoursOf=function(s){return s===1?K.split-K.open:K.close-K.split;};
+ var maxSeat=function(s){return hoursOf(s)/p.limit;};
+ var maxDay=(K.close-K.open)/p.limit;
+ var R=0,T=0,Qsum=0,sumN=0,sumL=0,sumG=0,scGuests=0,scMenu=0,scTick=0,scMargin=0,scSeatMonth=0,overScn=0;
+ var perSlot=[0,1,2].map(function(){return{days:0,guests:0,seats:0};});
+ var rows=ROWS.map(function(r){
+  var s=slotOf(r,p.sunSat),L=maxSeat(s),Q=(r.guests/r.days)*K.dowPerMonth,N=r.seats/r.days;
+  R+=Q*mSlot[s-1];T+=L*p.tables*p.gpt*K.dowPerMonth*mSlot[s-1];
+  Qsum+=Q;sumN+=N;sumL+=L;
+  var seatsDayScn=loads[s-1]*L*p.tables,gDay=seatsDayScn*p.gpt,gMonth=gDay*K.dowPerMonth;
+  sumG+=seatsDayScn;scGuests+=gMonth;scMenu+=gMonth*menuRev;scTick+=gMonth*tickets[s-1];scMargin+=gMonth*mSlot[s-1];
+  scSeatMonth+=seatsDayScn*K.dowPerMonth;
+  if(loads[s-1]>p.ceiling)overScn+=1;
+  var ps=perSlot[s-1];ps.days+=r.days;ps.guests+=r.guests;ps.seats+=r.seats;
+  return{slot:s,L:L,loadFact:N/p.tables/L};
+ });
+ var ok=R>0,k0=(fixed-mdel)/R,k1=(fixed+K.factProfit-mdel)/R,uni0=(fixed-mdel)/T,uni1=(fixed+K.factProfit-mdel)/T;
+ var factGuestsDay=Qsum/K.daysMonth,seatsFactDay=sumN/7/p.tables;
+ var slots=perSlot.map(function(ps,i){
+  var L=maxSeat(i+1),seatTable=ps.seats/ps.days/p.tables,loadF=seatTable/L,gF=ps.guests/ps.days;
+  return{slot:i+1,ticket:tickets[i],maxSeat:L,loadFact:loadF,loadScn:loads[i],seatScn:loads[i]*L,
+   load0:loadF*k0,seat0:loadF*k0*L,load1:loadF*k1,seat1:loadF*k1*L,seatFact:seatTable,
+   gFact:gF,g0:gF*k0,g1:gF*k1,gScn:loads[i]*L*p.tables*p.gpt};
+ });
+ var over0=rows.filter(function(r){return r.loadFact*k0>p.ceiling;}).length;
+ var over1=rows.filter(function(r){return r.loadFact*k1>p.ceiling;}).length;
+ var cap100=p.tables*maxDay*p.gpt,loadScn=sumG/(sumL*p.tables);
+ var delRevenue=delGuests*menuRev,revMenu=scMenu+delRevenue,revTotal=revMenu+scTick,guestsAll=scGuests+delGuests,margin=scMargin+mdel;
+ return{ok:ok,menuRev:menuRev,cost:cost,mDel:mDel,mSlot:mSlot,fixed:fixed,delGuests:delGuests,k0:k0,k1:k1,uni0:uni0,uni1:uni1,
+  factGuestsDay:factGuestsDay,hallFact:Qsum,seatsFactDay:seatsFactDay,seatsDay0:seatsFactDay*k0,seatsDay1:seatsFactDay*k1,maxDay:maxDay,
+  loadFactDay:seatsFactDay/maxDay,load0:seatsFactDay*k0/maxDay,load1:seatsFactDay*k1/maxDay,
+  g0:factGuestsDay*k0,g1:factGuestsDay*k1,slots:slots,over0:over0,over1:over1,overScn:overScn,cap100:cap100,capCeil:cap100*p.ceiling,
+  loadScn:loadScn,scGuests:scGuests,scGuestsDay:scGuests/K.daysMonth,seatDayScnPerTable:sumG/7/p.tables,
+  scMenu:scMenu,scTick:scTick,revMenu:revMenu,revTotal:revTotal,guestsAll:guestsAll,margin:margin,profit:margin-fixed,
+  growthHall:scGuests/Qsum,growthAll:guestsAll/(Qsum+delGuests),
+  checkMenu:revMenu/guestsAll,checkAll:revTotal/guestsAll,checkSeatMenu:scMenu/scSeatMonth,checkSeatAll:(scMenu+scTick)/scSeatMonth};
+}
+function profitAtUniform(p,x){
+ var tk=[p.t1,p.t2,p.t3],varShare=1-K.tax-K.acq-K.agg,tShare=1-K.tax-K.acq;
+ var menuRev=K.basket*p.basket*(1+p.markup),cost=K.basket*p.basket*(1+K.loss),mDel=menuRev*varShare-cost;
+ var m=mDel*K.guestsMonth*(1-K.hallShare);
+ ROWS.forEach(function(r){
+  var s=slotOf(r,p.sunSat),L=(s===1?K.split-K.open:K.close-K.split)/p.limit;
+  m+=x*L*p.tables*p.gpt*K.dowPerMonth*(mDel+tk[s-1]*tShare);
+ });
+ return m-K.fixed*(1+p.fixedGrowth);
+}
+/*CORE-END*/
+
+/* ---------- интерфейс ---------- */
+var NB="\u00A0",DASH="—";
+var nfCache={};
+function fmt(x,d){
+ d=d||0;
+ if(!isFinite(x))return DASH;
+ if(!nfCache[d])nfCache[d]=new Intl.NumberFormat("ru-RU",{minimumFractionDigits:d,maximumFractionDigits:d});
+ var s=nfCache[d].format(x);
+ return s.replace(/-/g,"−").replace(/\u202F/g,NB);
+}
+function pc(x,d){return fmt(x*100,d===undefined?1:d)+NB+"%";}
+function sg(x,d){d=d===undefined?1:d;return(x>0&&Number(Math.abs(x).toFixed(d))!==0?"+":"")+fmt(x,d);}
+function rel(m,f){return f===0?DASH:sg((m/f-1)*100,1)+NB+"%";}
+function $(id){return document.getElementById(id);}
+
+var P=JSON.parse(JSON.stringify(DEF));
+var CTL=[
+ {k:"t1",box:"c-tick",label:"Слот 1: до 17:00, все дни",min:0,max:1000,step:10,sc:1,dec:0,u:"₽",hint:"Допущение: для пт–сб до 17:00 цена тоже 200 ₽"},
+ {k:"t2",box:"c-tick",slot:2,min:0,max:1000,step:10,sc:1,dec:0,u:"₽"},
+ {k:"t3",box:"c-tick",slot:3,min:0,max:1000,step:10,sc:1,dec:0,u:"₽"},
+ {k:"markup",box:"c-menu",label:"Наценка на меню к себестоимости",min:0,max:400,step:5,sc:100,dec:0,u:"%",hint:"100 % значит цена = 2 × себестоимость"},
+ {k:"basket",box:"c-menu",label:"Корзина гостя к факту (что и сколько заказывает)",min:50,max:150,step:5,sc:100,dec:0,u:"%",hint:"100 % = тот же набор блюд, что сейчас; в V4 сценарии 85 %, 100 %, 115 %"},
+ {k:"l1",box:"c-load",slot:1,min:10,max:100,step:1,sc:100,dec:0,u:"%",hint:"Загрузка = посадок на стол ÷ максимум посадок в слоте"},
+ {k:"l2",box:"c-load",slot:2,min:10,max:100,step:1,sc:100,dec:0,u:"%"},
+ {k:"l3",box:"c-load",slot:3,min:10,max:100,step:1,sc:100,dec:0,u:"%"},
+ {k:"limit",box:"c-hall",label:"Лимит посадки (гость за столом не более)",min:1,max:4,step:0.5,sc:1,dec:1,u:"ч",hint:"Максимум посадок = часы слота ÷ лимит"},
+ {k:"tables",box:"c-hall",label:"Число столов",min:20,max:100,step:1,sc:1,dec:0,u:"шт.",hint:"Оценка по номерам столов в чеках iiko; план зала не подтверждён"},
+ {k:"gpt",box:"c-hall",label:"Гостей за столом за посадку",min:1,max:4,step:0.05,sc:1,dec:2,u:"чел.",hint:"Факт iiko окт–ноя: 1,93"},
+ {k:"ceiling",box:"c-hall",label:"Практический потолок загрузки столов",min:50,max:100,step:5,sc:100,dec:0,u:"%",hint:"Допущение: выше столы не успевают убираться"},
+ {k:"fixedGrowth",box:"c-fix",label:"Рост постоянных расходов к базе окт–ноя",min:0,max:60,step:1,sc:100,dec:0,u:"%",hint:"Сейчас 0: ФОТ не растёт вместе с потоком гостей"}
+];
+function slotName(i){
+ if(i===1)return"Слот 1: до 17:00, все дни";
+ if(i===2)return P.sunSat?"Слот 2: пн–чт после 17:00":"Слот 2: будни и вс после 17:00";
+ return P.sunSat?"Слот 3: пт–вс после 17:00":"Слот 3: пт–сб после 17:00";
+}
+function dispVal(c){return Number((P[c.k]*c.sc).toFixed(c.dec));}
+function buildControls(){
+ CTL.forEach(function(c){
+  var d=document.createElement("div");d.className="ctl";
+  var lab=c.label||slotName(c.slot);
+  d.innerHTML='<div class="top"><label for="n-'+c.k+'" id="lb-'+c.k+'">'+lab+'</label><span class="num"><input type="number" inputmode="decimal" id="n-'+c.k+'" min="'+c.min+'" max="'+c.max+'" step="'+c.step+'"><span class="u">'+c.u+'</span></span></div>'+
+   '<input type="range" id="r-'+c.k+'" min="'+c.min+'" max="'+c.max+'" step="'+c.step+'" aria-label="'+lab+'">'+(c.hint?'<div class="hint">'+c.hint+'</div>':'');
+  $(c.box).appendChild(d);
+  var n=$("n-"+c.k),r=$("r-"+c.k);
+  r.addEventListener("input",function(){P[c.k]=Number(r.value)/c.sc;n.value=String(Number(r.value));render();});
+  n.addEventListener("input",function(){
+   var v=parseFloat(String(n.value).replace(",","."));
+   if(isNaN(v))return;
+   v=Math.min(c.max,Math.max(c.min,v));
+   P[c.k]=v/c.sc;r.value=String(v);render();
+  });
+  n.addEventListener("blur",function(){n.value=String(dispVal(c));});
+ });
+ $("sunSat").addEventListener("change",function(){P.sunSat=$("sunSat").checked;CTL.forEach(function(c){if(c.slot)$("lb-"+c.k).textContent=slotName(c.slot);});render();});
+ $("reset").addEventListener("click",function(){P=JSON.parse(JSON.stringify(DEF));syncControls();render();});
+}
+function syncControls(){
+ CTL.forEach(function(c){var v=dispVal(c);$("n-"+c.k).value=String(v);$("r-"+c.k).value=String(v);if(c.slot)$("lb-"+c.k).textContent=slotName(c.slot);});
+ $("sunSat").checked=P.sunSat;
+}
+function tbl(heads,rows){
+ var h="<table><thead><tr>"+heads.map(function(x){return"<th>"+x+"</th>";}).join("")+"</tr></thead><tbody>";
+ rows.forEach(function(r){h+="<tr>"+r.map(function(x){return"<td>"+x+"</td>";}).join("")+"</tr>";});
+ return h+"</tbody></table>";
+}
+function barChart(r){
+ var W=420,H=290,l=34,rr=10,t=14,b=44,pw=W-l-rr,ph=H-t-b;
+ var s="";
+ function Y(v){return t+ph*(1-v/100);}
+ [0,25,50,75,100].forEach(function(v){s+='<line x1="'+l+'" x2="'+(W-rr)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#E8D5B7"/><text x="'+(l-5)+'" y="'+(Y(v)+4)+'" font-size="11" text-anchor="end" fill="#8A6A4F">'+v+'</text>';});
+ var cols=["#8B5A2B","#C8702A","#E0B07A"],gw=pw/3,bw=gw/4.2;
+ r.slots.forEach(function(sl,i){
+  var vals=[sl.loadFact*100,sl.loadScn*100,r.ok?sl.load0*100:0];
+  vals.forEach(function(v,j){
+   var vv=Math.min(v,100),x=l+gw*i+gw*0.12+j*bw*1.1,y=Y(vv);
+   s+='<rect x="'+x+'" y="'+y+'" width="'+bw+'" height="'+(Y(0)-y)+'" fill="'+cols[j]+'" rx="2"/>';
+   s+='<text x="'+(x+bw/2)+'" y="'+(y-3)+'" font-size="10" text-anchor="middle" fill="#4A2C17">'+fmt(v,0)+'</text>';
+  });
+  s+='<text x="'+(l+gw*i+gw/2)+'" y="'+(H-b+18)+'" font-size="12" text-anchor="middle" fill="#4A2C17">Слот '+(i+1)+'</text>';
+ });
+ var yc=Y(P.ceiling*100);
+ s+='<line x1="'+l+'" x2="'+(W-rr)+'" y1="'+yc+'" y2="'+yc+'" stroke="#A63A1E" stroke-dasharray="5 4"/><text x="'+(W-rr)+'" y="'+(yc-4)+'" font-size="11" text-anchor="end" fill="#A63A1E">Потолок '+fmt(P.ceiling*100,0)+' %</text>';
+ return'<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Загрузка столов по слотам">'+s+'</svg>';
+}
+function lineChart(){
+ var W=420,H=290,l=40,rr=12,t=14,b=40,pw=W-l-rr,ph=H-t-b;
+ var xs=[0,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1];
+ var vals=xs.map(function(x){return profitAtUniform(P,x)/1e6;}),fact=K.factProfit/1e6;
+ var mx=Math.max.apply(null,vals.concat([fact])),mn=Math.min.apply(null,vals.concat([0]));
+ var rng=Math.max(mx,2)-mn,step=[0.5,1,2,5,10,20].filter(function(s){return rng/s<=6;})[0]||20;
+ var ceil=Math.max(step*2,Math.ceil(mx/step)*step),floor=Math.min(0,Math.floor(mn/step)*step);
+ function Y(v){return t+ph*(1-(v-floor)/(ceil-floor));}
+ function X(x){return l+pw*x;}
+ var s="",st=step,nt=Math.round((ceil-floor)/step);
+ for(var i=0;i<=nt;i++){var v=floor+st*i;s+='<line x1="'+l+'" x2="'+(W-rr)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="'+(Math.abs(v)<1e-9?"#8A6A4F":"#E8D5B7")+'"/><text x="'+(l-5)+'" y="'+(Y(v)+4)+'" font-size="11" text-anchor="end" fill="#8A6A4F">'+fmt(v,st<1?1:0)+'</text>';}
+ [0,0.2,0.4,0.6,0.8,1].forEach(function(x){s+='<text x="'+X(x)+'" y="'+(H-b+18)+'" font-size="11" text-anchor="middle" fill="#8A6A4F">'+fmt(x*100,0)+' %</text>';});
+ s+='<text x="'+(l+pw/2)+'" y="'+(H-6)+'" font-size="11" text-anchor="middle" fill="#8A6A4F">загрузка всех слотов, %</text>';
+ s+='<line x1="'+l+'" x2="'+(W-rr)+'" y1="'+Y(fact)+'" y2="'+Y(fact)+'" stroke="#8B5A2B" stroke-width="2" stroke-dasharray="6 4"/>';
+ s+='<polyline fill="none" stroke="#C8702A" stroke-width="3" stroke-linejoin="round" points="'+xs.map(function(x,i){return X(x).toFixed(1)+","+Y(vals[i]).toFixed(1);}).join(" ")+'"/>';
+ xs.forEach(function(x,i){s+='<circle cx="'+X(x).toFixed(1)+'" cy="'+Y(vals[i]).toFixed(1)+'" r="3" fill="#C8702A"/>';});
+ return'<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Прибыль от загрузки">'+s+'</svg>';
+}
+function render(){
+ var r=calc(P),dash=DASH,N=NB;
+ var factMargin=K.factMarginPerGuest*K.guestsMonth,factHall=r.hallFact,diff=r.profit-K.factProfit;
+ var v0=function(x,d){return r.ok?fmt(x,d):dash;};
+ var cls=r.profit<0?"neg":(r.profit>=K.factProfit?"pos":"");
+ $("menuNote").textContent="Фактическая наценка сейчас около "+fmt((K.factMenuPerGuest/K.basket-1)*100,0)+" %. Цена меню на гостя: "+fmt(r.menuRev,0)+" ₽, себестоимость с потерями: "+fmt(r.cost,0)+" ₽.";
+ $("fixNote").textContent="База: "+fmt(K.fixed/1000,1)+" тыс. ₽ в месяц. В модели: "+fmt(r.fixed/1000,1)+" тыс. ₽ в месяц.";
+ $("verdict").textContent=r.profit>=K.factProfit?"При этих параметрах точка зарабатывает "+fmt(r.profit/1000,1)+" тыс. ₽ в месяц, это на "+fmt(diff/1000,1)+" тыс. ₽ больше факта ("+fmt(K.factProfit/1000,1)+" тыс. ₽)."
+  :r.profit>=0?"При этих параметрах точка зарабатывает "+fmt(r.profit/1000,1)+" тыс. ₽ в месяц, это на "+fmt(-diff/1000,1)+" тыс. ₽ меньше факта ("+fmt(K.factProfit/1000,1)+" тыс. ₽)."
+  :"При этих параметрах точка уходит в минус: "+fmt(r.profit/1000,1)+" тыс. ₽ в месяц против факта "+fmt(K.factProfit/1000,1)+" тыс. ₽.";
+ var tiles=[
+  [fmt(r.profit/1000,1),"Прибыль точки, тыс. ₽ в месяц","Факт: "+fmt(K.factProfit/1000,1)+". Разница: "+sg(diff/1000,1),cls],
+  [fmt(r.scGuestsDay,1),"Гостей зала в день","Факт: "+fmt(r.factGuestsDay,1)+". Рост: "+fmt(r.growthHall,2)+" раза",""],
+  [fmt(r.seatDayScnPerTable,1),"Посадок на стол в день","Факт: "+fmt(r.seatsFactDay,1)+". Максимум при лимите: "+fmt(r.maxDay,1),""],
+  [pc(r.loadScn),"Загрузка столов","Факт: "+pc(r.loadFactDay)+". Потолок: "+pc(P.ceiling,0),""],
+  [fmt(r.checkAll,0),"Средний чек на гостя с билетом, ₽","Меню без билета: "+fmt(r.checkMenu,0)+". Факт: "+fmt(K.factMenuPerGuest,0),""],
+  [fmt(r.revTotal/1000,1),"Выручка с билетами, тыс. ₽ в месяц","Факт: "+fmt(K.factRevenue/1000,1)+". Билеты: "+fmt(r.scTick/1000,1),""],
+  [fmt(r.margin/1000,1),"Маржинальный доход, тыс. ₽ в месяц","Факт: "+fmt(factMargin/1000,1),""],
+  [fmt(r.growthAll,2),"Рост потока гостей к факту, раз","Гостей всего в месяц: "+fmt(r.guestsAll,0)+" против "+fmt(factHall+r.delGuests,0),""]
+ ];
+ $("tiles").innerHTML=tiles.map(function(x){return'<div class="tile"><div class="v '+x[3]+'">'+x[0]+'</div><div class="l">'+x[1]+'</div><div class="d">'+x[2]+'</div></div>';}).join("");
+ $("bProfit").textContent="Прибыль "+fmt(r.profit/1000,1)+N+"тыс. ₽/мес";
+ $("bProfit").className="p"+(r.profit<0?" neg":"");
+ $("bRest").textContent="факт "+fmt(K.factProfit/1000,1)+" · гостей зала "+fmt(r.scGuestsDay,1)+" в день · загрузка "+pc(r.loadScn)+" · чек "+fmt(r.checkAll,0)+N+"₽";
+ $("t-cmp").innerHTML=tbl(["Показатель","Факт окт–ноя (без билета)","Ваша модель","Разница"],[
+  ["Гостей зала в месяц, чел.",fmt(factHall,0),fmt(r.scGuests,0),rel(r.scGuests,factHall)],
+  ["Гостей зала в день, чел.",fmt(r.factGuestsDay,1),fmt(r.scGuestsDay,1),rel(r.scGuestsDay,r.factGuestsDay)],
+  ["Гости доставки и самовывоза в месяц, чел. (поток как в факте)",fmt(r.delGuests,0),fmt(r.delGuests,0),"0,0"+N+"%"],
+  ["Посадок на стол в день",fmt(r.seatsFactDay,2),fmt(r.seatDayScnPerTable,2),rel(r.seatDayScnPerTable,r.seatsFactDay)],
+  ["Загрузка столов за день, %",pc(r.loadFactDay),pc(r.loadScn),sg((r.loadScn-r.loadFactDay)*100,1)+N+"п.п."],
+  ["Средний чек на гостя, меню, ₽",fmt(K.factMenuPerGuest,0),fmt(r.checkMenu,0),rel(r.checkMenu,K.factMenuPerGuest)],
+  ["Средний чек на гостя, меню и билет, ₽",fmt(K.factMenuPerGuest,0),fmt(r.checkAll,0),rel(r.checkAll,K.factMenuPerGuest)],
+  ["Средний чек на посадку зала, меню, ₽",fmt(K.factHallRevPerSeat,0),fmt(r.checkSeatMenu,0),rel(r.checkSeatMenu,K.factHallRevPerSeat)],
+  ["Средний чек на посадку зала, меню и билет, ₽",fmt(K.factHallRevPerSeat,0),fmt(r.checkSeatAll,0),rel(r.checkSeatAll,K.factHallRevPerSeat)],
+  ["Выручка меню, тыс. ₽ в месяц",fmt(K.factRevenue/1000,1),fmt(r.revMenu/1000,1),rel(r.revMenu,K.factRevenue)],
+  ["Выручка от билетов, тыс. ₽ в месяц","0,0",fmt(r.scTick/1000,1),dash],
+  ["Выручка всего, тыс. ₽ в месяц",fmt(K.factRevenue/1000,1),fmt(r.revTotal/1000,1),rel(r.revTotal,K.factRevenue)],
+  ["Маржинальный доход, тыс. ₽ в месяц",fmt(factMargin/1000,1),fmt(r.margin/1000,1),rel(r.margin,factMargin)],
+  ["Постоянные расходы, тыс. ₽ в месяц",fmt(K.fixed/1000,1),fmt(r.fixed/1000,1),rel(r.fixed,K.fixed)],
+  ["Прибыль точки, тыс. ₽ в месяц",fmt(K.factProfit/1000,1),fmt(r.profit/1000,1),sg(diff/1000,1)+N+"тыс. ₽"]
+ ]);
+ $("t-need").innerHTML=tbl(["Показатель","Факт окт–ноя","Для нуля","Для текущей прибыли","Ваша модель"],[
+  ["Рост потока гостей зала к факту, раз","1,00",v0(r.k0,2),v0(r.k1,2),fmt(r.growthHall,2)],
+  ["Гостей зала в день, чел.",fmt(r.factGuestsDay,1),v0(r.g0,1),v0(r.g1,1),fmt(r.scGuestsDay,1)],
+  ["Гостей зала в месяц, чел.",fmt(factHall,0),v0(factHall*r.k0,0),v0(factHall*r.k1,0),fmt(r.scGuests,0)],
+  ["Посадок на стол в день",fmt(r.seatsFactDay,2),v0(r.seatsDay0,2),v0(r.seatsDay1,2),fmt(r.seatDayScnPerTable,2)],
+  ["Загрузка столов за день, %",pc(r.loadFactDay),r.ok?pc(r.load0):dash,r.ok?pc(r.load1):dash,pc(r.loadScn)],
+  ["Загрузка, если слоты загружены одинаково, %",dash,r.ok?pc(r.uni0):dash,r.ok?pc(r.uni1):dash,dash],
+  ["Слотов выше потолка, из 14","0",r.ok?String(r.over0):dash,r.ok?String(r.over1):dash,String(r.overScn)]
+ ]);
+ var fz=!r.ok?"При таких ценах и наценке гость зала не приносит маржи, до нуля не дойти."
+  :r.load0>P.ceiling?"Не помещается: для нуля нужна загрузка "+pc(r.load0)+" при потолке "+pc(P.ceiling,0)+"."
+  :r.over0>0?"Впритык: в среднем за день хватает ("+pc(r.load0)+" при потолке "+pc(P.ceiling,0)+"), но в "+r.over0+" из 14 слотов нужна загрузка выше потолка."
+  :"Помещается: для нуля нужна загрузка "+pc(r.load0)+" при потолке "+pc(P.ceiling,0)+", ни в одном слоте не выше потолка.";
+ var fc=!r.ok?dash:r.load1>P.ceiling?"Не помещается: для текущей прибыли нужна загрузка "+pc(r.load1)+" при потолке "+pc(P.ceiling,0)+"."
+  :r.over1>0?"Впритык: в среднем за день хватает ("+pc(r.load1)+"), но в "+r.over1+" из 14 слотов нужна загрузка выше потолка."
+  :"Помещается: "+pc(r.load1)+" при потолке "+pc(P.ceiling,0)+".";
+ var fs=r.overScn>0?"Целевая загрузка выше потолка в "+r.overScn+" из 14 слотов: столы физически не успевают."
+  :"Ваша загрузка "+pc(r.loadScn)+", гостей зала "+fmt(r.scGuestsDay,1)+" в день при потолке ёмкости "+fmt(r.capCeil,1)+" (100 % загрузки: "+fmt(r.cap100,1)+").";
+ $("fit").innerHTML="<b>Для нуля:</b> "+fz+"<br><b>Для текущей прибыли ("+fmt(K.factProfit/1000,1)+" тыс. ₽):</b> "+fc+"<br><b>Хватает ли столов:</b> "+fs+" Максимум посадок на стол в день при лимите "+fmt(P.limit,1)+" ч: "+fmt(r.maxDay,1)+".";
+ $("t-slot1").innerHTML=tbl(["Слот","Билет, ₽","Макс. посадок на стол","Загрузка: факт","Загрузка: модель","Загрузка: для нуля","Загрузка: для текущей прибыли","Посадок на стол: модель","Посадок на стол: для нуля"],
+  r.slots.map(function(s,i){return[slotName(i+1),fmt(s.ticket),fmt(s.maxSeat,1),pc(s.loadFact),pc(s.loadScn),r.ok?pc(s.load0):dash,r.ok?pc(s.load1):dash,fmt(s.seatScn,2),r.ok?fmt(s.seat0,2):dash];}));
+ $("t-slot2").innerHTML=tbl(["Слот","Факт","Ваша модель","Для нуля","Для текущей прибыли"],
+  r.slots.map(function(s,i){return[slotName(i+1),fmt(s.gFact,1),fmt(s.gScn,1),r.ok?fmt(s.g0,1):dash,r.ok?fmt(s.g1,1):dash];}));
+ $("ch1").innerHTML=barChart(r);
+ $("ch2").innerHTML=lineChart();
+ var g=1+P.fixedGrowth;
+ var fx=[["Аренда",1847000],["Коммунальные, обслуживание помещения, лицензии",687791.09],["ФОТ: зарплата, налоги на ФОТ, прочее по персоналу",3601387.115],["Маркетинг и PR",296345.575],["Прочее: расходники, ТМЦ, оборудование, IT, ремонт, транспорт",816802.91]];
+ $("t-fix").innerHTML=tbl(["Статья","Среднее окт–ноя 2026","В модели"],fx.map(function(x){return[x[0],fmt(x[1]/1000,1),fmt(x[1]*g/1000,1)];}).concat([["Итого постоянные расходы",fmt(K.fixed/1000,1),fmt(r.fixed/1000,1)]]));
+ $("how").innerHTML=[
+  "Гость попадает в слот по времени прихода: до 17:00, будни после 17:00, пятница и суббота после 17:00. У каждого слота своя цена билета.",
+  "Цена меню = себестоимость корзины × (1 + наценка). Корзина 100 % значит тот же набор блюд, что сейчас: "+fmt(K.basket,0)+" ₽ себестоимости на гостя по ТТК.",
+  "Маржа с гостя = цена меню минус налог 1,5 %, эквайринг, комиссия агрегаторов и себестоимость с потерями 4,6 %, плюс билет минус налог и эквайринг.",
+  "Максимум посадок на стол в слоте = часы слота ÷ лимит посадки. Зал открыт с 09:00 до 23:00, граница слотов 17:00. Загрузка = посадок на стол ÷ максимум.",
+  "Гостей зала = посадки × столы × гостей за столом. Доставка и самовывоз (около "+fmt(r.delGuests,0)+" гостей в месяц) билет не платят, их поток как в факте.",
+  "Прибыль точки = маржинальный доход минус постоянные расходы, до расходов УК и цехов.",
+  "Для нуля и для текущей прибыли поток гостей зала растёт одинаково во всех слотах: берём факт и умножаем на нужное число раз."
+ ].map(function(x){return"<li>"+x+"</li>";}).join("");
+}
+function buildAssump(){
+ $("t-ass").innerHTML=tbl(["Параметр","Значение","Статус"],[
+  ["Факт окт–ноя: гости, посадки, выручка зала","iiko ИТЛЕ, 61 день","Факт"],
+  ["Постоянные расходы, тыс. ₽ в месяц",fmt(K.fixed/1000,1),"Факт ОПиУ окт–ноя; ФОТ не растёт вместе с потоком гостей"],
+  ["Налог 1,5 %, эквайринг, комиссия агрегаторов","1,5 %; 1,5 %; 1,7 %","Налог — решение на 2027; остальное факт окт–ноя"],
+  ["Гостей за столом за посадку","1,93","Факт iiko: гости зала ÷ заказы зала"],
+  ["Число столов","50","Допущение: оценка по iiko, нужно подтвердить у управляющего"],
+  ["Цены билета по слотам","200 / 300 / 400 ₽","Допущение: 200 ₽ до 17:00 и пт–сб до 17:00 тоже 200 ₽"],
+  ["Целевая загрузка по слотам","60 / 60 / 70 %","Допущение: стартовый сценарий, не прогноз"],
+  ["Потолок загрузки столов","85 %","Допущение"],
+  ["Потери сверх ТТК","4,6 %","Допущение: разница ОПиУ и iiko по себестоимости за окт–ноя"],
+  ["Воскресенье вечером","как будни","Допущение: переключается в параметрах"],
+  ["Спрос и корзина при смене цены билета","не меняются","Допущение: реакция гостей на цену не моделируется, поток растёт только так, как задаёте вы"],
+  ["Посадка = заказ зала в iiko","","Допущение: раздельные счета за одним столом могут завышать число посадок"]
+ ]);
+}
+if(typeof document!=="undefined"){buildControls();syncControls();buildAssump();render();}
+</script>
+</body>
+</html>
