@@ -79,6 +79,19 @@ html.expired body>#expiredMsg{display:flex!important;min-height:100vh;align-item
 #expiredMsg .box{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--caramel);border-radius:16px;max-width:560px;width:100%;padding:28px 24px;text-align:center;box-shadow:0 4px 18px rgba(74,44,23,.08)}
 #expiredMsg h1{color:var(--brown);font-size:1.4rem;margin:0 0 12px}
 #expiredMsg p{margin:0;font-size:1.05rem;color:var(--text)}
+/* мобильная вёрстка таблиц: 360–390 px без горизонтальной прокрутки */
+@media(max-width:699px){
+ main{padding:12px 8px}
+ .tw{overflow-x:hidden}
+ table{font-size:.72rem;table-layout:fixed;width:100%}
+ th,td{padding:5px 3px;overflow-wrap:anywhere;word-break:normal;hyphens:manual}
+ th:first-child,td:first-child{min-width:0;width:31%}
+ th{line-height:1.2}
+}
+@media(max-width:370px){
+ table{font-size:.67rem}
+ th,td{padding:4px 2px}
+}
 </style>
 <script>
 /* Проверка срока доступа: выполняется первой, до отрисовки содержимого */
@@ -93,7 +106,7 @@ html.expired body>#expiredMsg{display:flex!important;min-height:100vh;align-item
 <header><div class="wrap">
 <h1>Меридианная: калькулятор формата «вход по билету»</h1>
 <div class="meta">
-<span>ИTLE Стейк-кафе Меридианная («Стейки и Фемели»), Казань</span>
+<span>ИТЛЕ Стейк-кафе Меридианная («Стейки и Фэмели»), Казань</span>
 <span>Период базы: октябрь–ноябрь 2026 (61 день)</span>
 <span>Источник: iiko ИТЛЕ (сервер «meridian») и годовой ОПиУ 2026; расчёт V4</span>
 <span>Дата: 13.12.2026 · суммы в ₽ и тыс. ₽ за месяц · прибыль точки до расходов УК и цехов</span>
@@ -174,7 +187,7 @@ html.expired body>#expiredMsg{display:flex!important;min-height:100vh;align-item
 <div class="tw" id="t-ass"></div>
 </section>
 
-<footer>Источник базовых цифр: файл Меридианная_безубыточность_билет_V4.xlsx (iiko ИТЛЕ, годовой ОПиУ 2026). Калькулятор не отправляет данные: весь расчёт идёт в вашем браузере.<br>Ссылка действует до 23.12.2026</footer>
+<footer>Источник базовых цифр: файл Меридианная_безубыточность_билет_V4.xlsx (iiko ИТЛЕ, годовой ОПиУ 2026). Калькулятор не отправляет данные: весь расчёт идёт в вашем браузере.<br>Ссылка действует до 23.12.2026 · Версия V6</footer>
 </div></main>
 
 <div id="bar"><div class="in">
@@ -200,7 +213,7 @@ var ROWS=[
  {dow:"Воскресенье",period:"до 17:00",days:9,guests:1680,seats:772},
  {dow:"Воскресенье",period:"после 17:00",days:9,guests:917,seats:482}
 ];
-var K={basket:568.363005235413,loss:0.045854955805348,tax:0.015,acq:0.0145152391299196,agg:0.0174094466161607,
+var K={basket:568.363005235413,loss:0.045854955805348,tax:0.015,acq:0.0145152391299196,agg:0.0174094466161607,aggDel:580326.72/2063097,
  hallShare:0.932177654055422,guestsMonth:7881.40710382514,fixed:7249326.69,
  factMenuPerGuest:2108.94679299,factMarginPerGuest:1415.55986175187,factProfit:3907276.86030089,factRevenue:16621468.2358607,
  factHallRevPerSeat:31267226.01/7648,dowPerMonth:365/12/7,daysMonth:365/12,open:9,close:23,split:17};
@@ -212,10 +225,11 @@ function slotOf(r,sunSat){
 }
 function calc(p){
  var tickets=[p.t1,p.t2,p.t3],loads=[p.l1,p.l2,p.l3];
- var varShare=1-K.tax-K.acq-K.agg,tShare=1-K.tax-K.acq;
+ var hallShare=1-K.tax-K.acq,tShare=1-K.tax-K.acq;
  var menuRev=K.basket*p.basket*(1+p.markup),cost=K.basket*p.basket*(1+K.loss);
- var mDel=menuRev*varShare-cost;
- var mSlot=tickets.map(function(t){return mDel+t*tShare;});
+ var mHall=menuRev*hallShare-cost;
+ var mDel=menuRev*(hallShare-K.aggDel)-cost;
+ var mSlot=tickets.map(function(t){return mHall+t*tShare;});
  var fixed=K.fixed*(1+p.fixedGrowth);
  var delGuests=K.guestsMonth*(1-K.hallShare),mdel=mDel*delGuests;
  var hoursOf=function(s){return s===1?K.split-K.open:K.close-K.split;};
@@ -234,7 +248,10 @@ function calc(p){
   var ps=perSlot[s-1];ps.days+=r.days;ps.guests+=r.guests;ps.seats+=r.seats;
   return{slot:s,L:L,loadFact:N/p.tables/L};
  });
- var ok=R>0,k0=(fixed-mdel)/R,k1=(fixed+K.factProfit-mdel)/R,uni0=(fixed-mdel)/T,uni1=(fixed+K.factProfit-mdel)/T;
+ var n0=fixed-mdel,n1=fixed+K.factProfit-mdel;
+ var st0=R<=0?"none":(n0<=0?"plus":"ok"), st1=R<=0?"none":(n1<=0?"plus":"ok");
+ var ok=st0==="ok";
+ var k0=n0/R,k1=n1/R,uni0=n0/T,uni1=n1/T;
  var factGuestsDay=Qsum/K.daysMonth,seatsFactDay=sumN/7/p.tables;
  var slots=perSlot.map(function(ps,i){
   var L=maxSeat(i+1),seatTable=ps.seats/ps.days/p.tables,loadF=seatTable/L,gF=ps.guests/ps.days;
@@ -246,7 +263,7 @@ function calc(p){
  var over1=rows.filter(function(r){return r.loadFact*k1>p.ceiling;}).length;
  var cap100=p.tables*maxDay*p.gpt,loadScn=sumG/(sumL*p.tables);
  var delRevenue=delGuests*menuRev,revMenu=scMenu+delRevenue,revTotal=revMenu+scTick,guestsAll=scGuests+delGuests,margin=scMargin+mdel;
- return{ok:ok,menuRev:menuRev,cost:cost,mDel:mDel,mSlot:mSlot,fixed:fixed,delGuests:delGuests,k0:k0,k1:k1,uni0:uni0,uni1:uni1,
+ return{st0:st0,st1:st1,ok1:st1==="ok",ok:ok,menuRev:menuRev,cost:cost,mDel:mDel,mHall:mHall,mSlot:mSlot,fixed:fixed,delGuests:delGuests,k0:k0,k1:k1,uni0:uni0,uni1:uni1,
   factGuestsDay:factGuestsDay,hallFact:Qsum,seatsFactDay:seatsFactDay,seatsDay0:seatsFactDay*k0,seatsDay1:seatsFactDay*k1,maxDay:maxDay,
   loadFactDay:seatsFactDay/maxDay,load0:seatsFactDay*k0/maxDay,load1:seatsFactDay*k1/maxDay,
   g0:factGuestsDay*k0,g1:factGuestsDay*k1,slots:slots,over0:over0,over1:over1,overScn:overScn,cap100:cap100,capCeil:cap100*p.ceiling,
@@ -256,12 +273,12 @@ function calc(p){
   checkMenu:revMenu/guestsAll,checkAll:revTotal/guestsAll,checkSeatMenu:scMenu/scSeatMonth,checkSeatAll:(scMenu+scTick)/scSeatMonth};
 }
 function profitAtUniform(p,x){
- var tk=[p.t1,p.t2,p.t3],varShare=1-K.tax-K.acq-K.agg,tShare=1-K.tax-K.acq;
- var menuRev=K.basket*p.basket*(1+p.markup),cost=K.basket*p.basket*(1+K.loss),mDel=menuRev*varShare-cost;
+ var tk=[p.t1,p.t2,p.t3],hallShare=1-K.tax-K.acq,tShare=1-K.tax-K.acq;
+ var menuRev=K.basket*p.basket*(1+p.markup),cost=K.basket*p.basket*(1+K.loss),mDel=menuRev*(hallShare-K.aggDel)-cost,mHall=menuRev*hallShare-cost;
  var m=mDel*K.guestsMonth*(1-K.hallShare);
  ROWS.forEach(function(r){
   var s=slotOf(r,p.sunSat),L=(s===1?K.split-K.open:K.close-K.split)/p.limit;
-  m+=x*L*p.tables*p.gpt*K.dowPerMonth*(mDel+tk[s-1]*tShare);
+  m+=x*L*p.tables*p.gpt*K.dowPerMonth*(mHall+tk[s-1]*tShare);
  });
  return m-K.fixed*(1+p.fixedGrowth);
 }
@@ -292,7 +309,7 @@ var CTL=[
  {k:"l1",box:"c-load",slot:1,min:10,max:100,step:0.1,sc:100,dec:1,u:"%",hint:"Загрузка = посадок на стол ÷ максимум посадок в слоте"},
  {k:"l2",box:"c-load",slot:2,min:10,max:100,step:0.1,sc:100,dec:1,u:"%"},
  {k:"l3",box:"c-load",slot:3,min:10,max:100,step:0.1,sc:100,dec:1,u:"%"},
- {k:"limit",box:"c-hall",label:"Лимит посадки (гость за столом не более)",min:1,max:4,step:0.5,sc:1,dec:1,u:"ч",hint:"Максимум посадок = часы слота ÷ лимит"},
+ {k:"limit",box:"c-hall",label:"Лимит посадки (гость за столом не более), ч",min:1,max:4,step:0.5,sc:1,dec:1,u:"ч",hint:"Максимум посадок = часы слота ÷ лимит"},
  {k:"tables",box:"c-hall",label:"Число столов",min:20,max:100,step:1,sc:1,dec:0,u:"шт.",hint:"Оценка по номерам столов в чеках iiko; план зала не подтверждён"},
  {k:"gpt",box:"c-hall",label:"Гостей за столом за посадку",min:1,max:4,step:0.05,sc:1,dec:2,u:"чел.",hint:"Факт iiko окт–ноя: 1,93"},
  {k:"ceiling",box:"c-hall",label:"Практический потолок загрузки столов",min:50,max:100,step:5,sc:100,dec:0,u:"%",hint:"Допущение: выше столы не успевают убираться"},
@@ -309,16 +326,18 @@ function buildControls(){
   var d=document.createElement("div");d.className="ctl";
   var lab=c.label||slotName(c.slot);
   d.innerHTML='<div class="top"><label for="n-'+c.k+'" id="lb-'+c.k+'">'+lab+'</label><span class="num"><input type="number" inputmode="decimal" id="n-'+c.k+'" min="'+c.min+'" max="'+c.max+'" step="'+c.step+'"><span class="u">'+c.u+'</span></span></div>'+
-   '<input type="range" id="r-'+c.k+'" min="'+c.min+'" max="'+c.max+'" step="'+c.step+'" aria-label="'+lab+'">'+(c.hint?'<div class="hint">'+c.hint+'</div>':'');
+   '<input type="range" id="r-'+c.k+'" min="'+c.min+'" max="'+c.max+'" step="'+c.step+'" aria-label="'+lab+'">'+(c.hint?'<div class="hint" id="hint-'+c.k+'">'+c.hint+'</div>':'');
   $(c.box).appendChild(d);
   var n=$("n-"+c.k),r=$("r-"+c.k);
   r.addEventListener("input",function(){P[c.k]=Number(r.value)/c.sc;n.value=String(Number(r.value));render();});
   n.addEventListener("input",function(){
    var v=parseFloat(String(n.value).replace(",","."));
    if(isNaN(v))return;
-   v=Math.min(c.max,Math.max(c.min,v));
-   P[c.k]=v/c.sc;r.value=String(v);render();
+   var vc=Math.min(c.max,Math.max(c.min,v));
+   if(vc!==v){n.value=String(vc);}
+   P[c.k]=vc/c.sc;r.value=String(vc);render();
   });
+  n.addEventListener("change",function(){n.value=String(dispVal(c));});
   n.addEventListener("blur",function(){n.value=String(dispVal(c));});
  });
  $("sunSat").addEventListener("change",function(){P.sunSat=$("sunSat").checked;CTL.forEach(function(c){if(c.slot)$("lb-"+c.k).textContent=slotName(c.slot);});render();});
@@ -340,7 +359,7 @@ function barChart(r){
  [0,25,50,75,100].forEach(function(v){s+='<line x1="'+l+'" x2="'+(W-rr)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#E8D5B7"/><text x="'+(l-5)+'" y="'+(Y(v)+4)+'" font-size="11" text-anchor="end" fill="#8A6A4F">'+v+'</text>';});
  var cols=["#8B5A2B","#C8702A","#E0B07A"],gw=pw/3,bw=gw/4.2;
  r.slots.forEach(function(sl,i){
-  var vals=[sl.loadFact*100,sl.loadScn*100,r.ok?sl.load0*100:0];
+  var vals=[sl.loadFact*100,sl.loadScn*100,r.st0==="ok"?sl.load0*100:0];
   vals.forEach(function(v,j){
    var vv=Math.min(v,100),x=l+gw*i+gw*0.12+j*bw*1.1,y=Y(vv);
    s+='<rect x="'+x+'" y="'+y+'" width="'+bw+'" height="'+(Y(0)-y)+'" fill="'+cols[j]+'" rx="2"/>';
@@ -373,8 +392,13 @@ function lineChart(){
 function render(){
  var r=calc(P),dash=DASH,N=NB;
  var factMargin=K.factMarginPerGuest*K.guestsMonth,factHall=r.hallFact,diff=r.profit-K.factProfit;
- var v0=function(x,d){return r.ok?fmt(x,d):dash;};
+ var PLUS="в плюсе без зала";
+ var v0=function(x,d){return r.st0==="ok"?fmt(x,d):(r.st0==="plus"?PLUS:dash);};
+ var v1=function(x,d){return r.st1==="ok"?fmt(x,d):(r.st1==="plus"?PLUS:dash);};
+ var p0=function(x){return r.st0==="ok"?pc(x):(r.st0==="plus"?PLUS:dash);};
+ var p1=function(x){return r.st1==="ok"?pc(x):(r.st1==="plus"?PLUS:dash);};
  var cls=r.profit<0?"neg":(r.profit>=K.factProfit?"pos":"");
+ if($("hint-t1"))$("hint-t1").textContent="Допущение: для пт–сб до 17:00 цена тоже "+fmt(P.t1)+" "+N+"₽";
  $("menuNote").textContent="Фактическая наценка сейчас около "+fmt((K.factMenuPerGuest/K.basket-1)*100,0)+" %. Цена меню на гостя: "+fmt(r.menuRev,0)+" ₽, себестоимость с потерями: "+fmt(r.cost,0)+" ₽.";
  $("fixNote").textContent="База: "+fmt(K.fixed/1000,1)+" тыс. ₽ в месяц. В модели: "+fmt(r.fixed/1000,1)+" тыс. ₽ в месяц.";
  $("verdict").textContent=r.profit>=K.factProfit?"При этих параметрах точка зарабатывает "+fmt(r.profit/1000,1)+" тыс. ₽ в месяц, это на "+fmt(diff/1000,1)+" тыс. ₽ больше факта ("+fmt(K.factProfit/1000,1)+" тыс. ₽)."
@@ -383,7 +407,7 @@ function render(){
  var tiles=[
   [fmt(r.profit/1000,1),"Прибыль точки, тыс. ₽ в месяц","Факт: "+fmt(K.factProfit/1000,1)+". Разница: "+sg(diff/1000,1),cls],
   [fmt(r.scGuestsDay,1),"Гостей зала в день","Факт: "+fmt(r.factGuestsDay,1)+". Рост: "+fmt(r.growthHall,2)+" раза",""],
-  [fmt(r.seatDayScnPerTable,1),"Посадок на стол в день","Факт: "+fmt(r.seatsFactDay,1)+". Максимум при лимите: "+fmt(r.maxDay,1),""],
+  [fmt(r.seatDayScnPerTable,2),"Посадок на стол в день","Факт: "+fmt(r.seatsFactDay,2)+". Максимум при лимите: "+fmt(r.maxDay,1),""],
   [pc(r.loadScn),"Загрузка столов","Факт: "+pc(r.loadFactDay)+". Потолок: "+pc(P.ceiling,0),""],
   [fmt(r.checkAll,0),"Средний чек на гостя с билетом, ₽","Меню без билета: "+fmt(r.checkMenu,0)+". Факт: "+fmt(K.factMenuPerGuest,0),""],
   [fmt(r.revTotal/1000,1),"Выручка с билетами, тыс. ₽ в месяц","Факт: "+fmt(K.factRevenue/1000,1)+". Билеты: "+fmt(r.scTick/1000,1),""],
@@ -412,28 +436,31 @@ function render(){
   ["Прибыль точки, тыс. ₽ в месяц",fmt(K.factProfit/1000,1),fmt(r.profit/1000,1),sg(diff/1000,1)+N+"тыс. ₽"]
  ]);
  $("t-need").innerHTML=tbl(["Показатель","Факт окт–ноя","Для нуля","Для текущей прибыли","Ваша модель"],[
-  ["Рост потока гостей зала к факту, раз","1,00",v0(r.k0,2),v0(r.k1,2),fmt(r.growthHall,2)],
-  ["Гостей зала в день, чел.",fmt(r.factGuestsDay,1),v0(r.g0,1),v0(r.g1,1),fmt(r.scGuestsDay,1)],
-  ["Гостей зала в месяц, чел.",fmt(factHall,0),v0(factHall*r.k0,0),v0(factHall*r.k1,0),fmt(r.scGuests,0)],
-  ["Посадок на стол в день",fmt(r.seatsFactDay,2),v0(r.seatsDay0,2),v0(r.seatsDay1,2),fmt(r.seatDayScnPerTable,2)],
-  ["Загрузка столов за день, %",pc(r.loadFactDay),r.ok?pc(r.load0):dash,r.ok?pc(r.load1):dash,pc(r.loadScn)],
-  ["Загрузка, если слоты загружены одинаково, %",dash,r.ok?pc(r.uni0):dash,r.ok?pc(r.uni1):dash,dash],
-  ["Слотов выше потолка, из 14","0",r.ok?String(r.over0):dash,r.ok?String(r.over1):dash,String(r.overScn)]
+  ["Рост потока гостей зала к факту, раз","1,00",v0(r.k0,2),v1(r.k1,2),fmt(r.growthHall,2)],
+  ["Гостей зала в день, чел.",fmt(r.factGuestsDay,1),v0(r.g0,1),v1(r.g1,1),fmt(r.scGuestsDay,1)],
+  ["Гостей зала в месяц, чел.",fmt(factHall,0),v0(factHall*r.k0,0),v1(factHall*r.k1,0),fmt(r.scGuests,0)],
+  ["Посадок на стол в день",fmt(r.seatsFactDay,2),v0(r.seatsDay0,2),v1(r.seatsDay1,2),fmt(r.seatDayScnPerTable,2)],
+  ["Загрузка столов за день, %",pc(r.loadFactDay),p0(r.load0),p1(r.load1),pc(r.loadScn)],
+  ["Загрузка, если слоты загружены одинаково, %",dash,p0(r.uni0),p1(r.uni1),dash],
+  ["Слотов выше потолка, из 14 сочетаний день недели × период","0",r.st0==="ok"?String(r.over0):(r.st0==="plus"?PLUS:dash),r.st1==="ok"?String(r.over1):(r.st1==="plus"?PLUS:dash),String(r.overScn)]
  ]);
- var fz=!r.ok?"При таких ценах и наценке гость зала не приносит маржи, до нуля не дойти."
+ var fz=r.st0==="none"?"При таких ценах и наценке гость зала не приносит маржи, до нуля не дойти."
+  :r.st0==="plus"?"В плюсе без зала: доставка и самовывоз уже покрывают постоянные расходы, зал для нуля не нужен."
   :r.load0>P.ceiling?"Не помещается: для нуля нужна загрузка "+pc(r.load0)+" при потолке "+pc(P.ceiling,0)+"."
-  :r.over0>0?"Впритык: в среднем за день хватает ("+pc(r.load0)+" при потолке "+pc(P.ceiling,0)+"), но в "+r.over0+" из 14 слотов нужна загрузка выше потолка."
+  :r.over0>0?"Впритык: в среднем за день хватает ("+pc(r.load0)+" при потолке "+pc(P.ceiling,0)+"), но в "+r.over0+" из 14 сочетаний день недели × период нужна загрузка выше потолка."
   :"Помещается: для нуля нужна загрузка "+pc(r.load0)+" при потолке "+pc(P.ceiling,0)+", ни в одном слоте не выше потолка.";
- var fc=!r.ok?dash:r.load1>P.ceiling?"Не помещается: для текущей прибыли нужна загрузка "+pc(r.load1)+" при потолке "+pc(P.ceiling,0)+"."
-  :r.over1>0?"Впритык: в среднем за день хватает ("+pc(r.load1)+"), но в "+r.over1+" из 14 слотов нужна загрузка выше потолка."
+ var fc=r.st1==="none"?"При таких ценах и наценке гость зала не приносит маржи, текущая прибыль недостижима."
+  :r.st1==="plus"?"В плюсе без зала: доставка и самовывоз уже дают текущую прибыль, зал для неё не нужен."
+  :r.load1>P.ceiling?"Не помещается: для текущей прибыли нужна загрузка "+pc(r.load1)+" при потолке "+pc(P.ceiling,0)+"."
+  :r.over1>0?"Впритык: в среднем за день хватает ("+pc(r.load1)+"), но в "+r.over1+" из 14 сочетаний день недели × период нужна загрузка выше потолка."
   :"Помещается: "+pc(r.load1)+" при потолке "+pc(P.ceiling,0)+".";
- var fs=r.overScn>0?"Целевая загрузка выше потолка в "+r.overScn+" из 14 слотов: столы физически не успевают."
+ var fs=r.overScn>0?"Целевая загрузка выше потолка в "+r.overScn+" из 14 сочетаний день недели × период: столы физически не успевают."
   :"Ваша загрузка "+pc(r.loadScn)+", гостей зала "+fmt(r.scGuestsDay,1)+" в день при потолке ёмкости "+fmt(r.capCeil,1)+" (100 % загрузки: "+fmt(r.cap100,1)+").";
  $("fit").innerHTML="<b>Для нуля:</b> "+fz+"<br><b>Для текущей прибыли ("+fmt(K.factProfit/1000,1)+" тыс. ₽):</b> "+fc+"<br><b>Хватает ли столов:</b> "+fs+" Максимум посадок на стол в день при лимите "+fmt(P.limit,1)+" ч: "+fmt(r.maxDay,1)+".";
  $("t-slot1").innerHTML=tbl(["Слот","Билет, ₽","Макс. посадок на стол","Загрузка: факт","Загрузка: модель","Загрузка: для нуля","Загрузка: для текущей прибыли","Посадок на стол: модель","Посадок на стол: для нуля"],
-  r.slots.map(function(s,i){return[slotName(i+1),fmt(s.ticket),fmt(s.maxSeat,1),pc(s.loadFact),pc(s.loadScn),r.ok?pc(s.load0):dash,r.ok?pc(s.load1):dash,fmt(s.seatScn,2),r.ok?fmt(s.seat0,2):dash];}));
+  r.slots.map(function(s,i){return[slotName(i+1),fmt(s.ticket),fmt(s.maxSeat,1),pc(s.loadFact),pc(s.loadScn),r.st0==="ok"?pc(s.load0):(r.st0==="plus"?PLUS:dash),r.st1==="ok"?pc(s.load1):(r.st1==="plus"?PLUS:dash),fmt(s.seatScn,2),r.st0==="ok"?fmt(s.seat0,2):(r.st0==="plus"?PLUS:dash)];}));
  $("t-slot2").innerHTML=tbl(["Слот","Факт","Ваша модель","Для нуля","Для текущей прибыли"],
-  r.slots.map(function(s,i){return[slotName(i+1),fmt(s.gFact,1),fmt(s.gScn,1),r.ok?fmt(s.g0,1):dash,r.ok?fmt(s.g1,1):dash];}));
+  r.slots.map(function(s,i){return[slotName(i+1),fmt(s.gFact,1),fmt(s.gScn,1),r.st0==="ok"?fmt(s.g0,1):(r.st0==="plus"?PLUS:dash),r.st1==="ok"?fmt(s.g1,1):(r.st1==="plus"?PLUS:dash)];}));
  renderCmp(r);
  $("ch1").innerHTML=barChart(r);
  $("ch2").innerHTML=lineChart();
@@ -443,7 +470,8 @@ function render(){
  $("how").innerHTML=[
   "Гость попадает в слот по времени прихода: до 17:00, будни после 17:00, пятница и суббота после 17:00. У каждого слота своя цена билета.",
   "Цена меню = себестоимость корзины × (1 + наценка). Корзина 100 % значит тот же набор блюд, что сейчас: "+fmt(K.basket,0)+" ₽ себестоимости на гостя по ТТК.",
-  "Маржа с гостя = цена меню минус налог 1,5 %, эквайринг, комиссия агрегаторов и себестоимость с потерями 4,6 %, плюс билет минус налог и эквайринг.",
+  "Маржа с гостя зала = цена меню минус налог 1,5 %, эквайринг и себестоимость с потерями 4,6 %, плюс билет минус налог и эквайринг.",
+  "Комиссия агрегаторов = "+fmt(K.aggDel*100,1)+" "+N+"% выручки меню доставки и самовывоза (по V4: 580 326,72 "+N+"₽ комиссии на 2 063 097 "+N+"₽ выручки доставки и самовывоза за окт–ноя). Она вычитается только у гостей доставки и самовывоза, поэтому с ростом зала не растёт.",
   "Максимум посадок на стол в слоте = часы слота ÷ лимит посадки. Зал открыт с 09:00 до 23:00, граница слотов 17:00. Загрузка = посадок на стол ÷ максимум.",
   "Гостей зала = посадки × столы × гостей за столом. Доставка и самовывоз (около "+fmt(r.delGuests,0)+" гостей в месяц) билет не платят, их поток как в факте.",
   "Прибыль точки = маржинальный доход минус постоянные расходы, до расходов УК и цехов.",
@@ -454,7 +482,8 @@ function buildAssump(){
  $("t-ass").innerHTML=tbl(["Параметр","Значение","Статус"],[
   ["Факт окт–ноя: гости, посадки, выручка зала","iiko ИТЛЕ, 61 день","Факт"],
   ["Постоянные расходы, тыс. ₽ в месяц",fmt(K.fixed/1000,1),"Факт ОПиУ окт–ноя; ФОТ не растёт вместе с потоком гостей"],
-  ["Налог 1,5 %, эквайринг, комиссия агрегаторов","1,5 %; 1,5 %; 1,7 %","Налог — решение на 2027; остальное факт окт–ноя"],
+  ["Налог 1,5 %, эквайринг","1,5 %; 1,5 %","Налог — решение на 2027; эквайринг — факт окт–ноя"],
+  ["Комиссия агрегаторов","28,1 % выручки доставки и самовывоза","Факт окт–ноя: 580 326,72 ₽ на 2 063 097 ₽ (V4); в V6 считается от выручки доставки, а не от всей выручки меню"],
   ["Гостей за столом за посадку","1,93","Факт iiko: гости зала ÷ заказы зала"],
   ["Число столов","50","Допущение: оценка по iiko, нужно подтвердить у управляющего"],
   ["Цены билета по слотам","200 / 300 / 400 ₽","Допущение: 200 ₽ до 17:00 и пт–сб до 17:00 тоже 200 ₽"],
@@ -496,9 +525,9 @@ function renderCmp(r){
   ["Август 2026 (факт)",HIST.aug.seats,"#8B5A2B"],
   ["Июль 2026 (факт)",HIST.jul.seats,"#A67C52"],
   ["Октябрь–ноябрь 2026 (факт)",HIST.aut.seats,"#E0B07A"],
-  ["Точка безубыточности нового формата",r.ok?r.seatsDay0:NaN,"#A63A1E"]
+  ["Точка безубыточности нового формата",r.st0==="ok"?r.seatsDay0:NaN,"#A63A1E"]
  ];
- var mx=Math.max(r.maxDay,r.seatDayScnPerTable,r.ok?r.seatsDay0:0)*1.0;
+ var mx=Math.max(r.maxDay,r.seatDayScnPerTable,r.st0==="ok"?r.seatsDay0:0)*1.0;
  var h="";
  items.forEach(function(it){
   var w=isFinite(it[1])?Math.max(0,Math.min(100,it[1]/mx*100)):0;
@@ -508,7 +537,7 @@ function renderCmp(r){
  var d=r.seatDayScnPerTable-HIST.aug.seats;
  var note="Текущий сценарий: "+fmt(r.seatDayScnPerTable,2)+" посадки на стол в день, "+fmt(r.scGuestsDay,1)+" гостей зала в день, прибыль "+fmt(r.profit/1000,1)+" тыс. ₽ в месяц. ";
  note+= Math.abs(d)<0.005 ? "Это совпадает с августом ("+fmt(HIST.aug.seats,2)+")." : d>0 ? "Это на "+fmt(d,2)+" посадки больше, чем в августе ("+fmt(HIST.aug.seats,2)+")." : "Это на "+fmt(-d,2)+" посадки меньше, чем в августе ("+fmt(HIST.aug.seats,2)+").";
- if(r.ok){var z=r.seatsDay0-HIST.aug.seats;note+= z>0?" До точки безубыточности ("+fmt(r.seatsDay0,2)+") августу не хватало "+fmt(z,2)+" посадки на стол в день.":" Августовский уровень уже не ниже точки безубыточности ("+fmt(r.seatsDay0,2)+").";}
+ if(r.st0==="plus"){note+=" При этих параметрах точка в плюсе без зала.";} else if(r.st0==="ok"){var z=r.seatsDay0-HIST.aug.seats;note+= z>0?" До точки безубыточности ("+fmt(r.seatsDay0,2)+") августу не хватало "+fmt(z,2)+" посадки на стол в день.":" Августовский уровень уже не ниже точки безубыточности ("+fmt(r.seatsDay0,2)+").";}
  $("cmpNote").textContent=note;
 }
 function buildHist(){
@@ -517,9 +546,9 @@ function buildHist(){
   ["Загрузка столов за день, %",pc(HIST.jul.load),pc(HIST.aug.load),pc(HIST.aut.load)],
   ["Гостей зала в день, чел.",fmt(HIST.jul.guests,1),fmt(HIST.aug.guests,1),fmt(HIST.aut.guests,1)],
   ["Средний чек на гостя зала, ₽",fmt(HIST.jul.check,0),fmt(HIST.aug.check,0),fmt(HIST.aut.check,0)],
-  ["Загрузка, слот 1: до 17:00, все дни, %","",pc(HIST.aug.loads[0]),pc(HIST.aut.loads[0])],
-  ["Загрузка, слот 2: будни и вс после 17:00, %","",pc(HIST.aug.loads[1]),pc(HIST.aut.loads[1])],
-  ["Загрузка, слот 3: пт–сб после 17:00, %","",pc(HIST.aug.loads[2]),pc(HIST.aut.loads[2])]
+  ["Загрузка, слот 1: до 17:00, все дни, %",DASH,pc(HIST.aug.loads[0]),pc(HIST.aut.loads[0])],
+  ["Загрузка, слот 2: будни и вс после 17:00, %",DASH,pc(HIST.aug.loads[1]),pc(HIST.aut.loads[1])],
+  ["Загрузка, слот 3: пт–сб после 17:00, %",DASH,pc(HIST.aug.loads[2]),pc(HIST.aut.loads[2])]
  ];
  $("t-hist").innerHTML=tbl(["Показатель (зал, iiko)","Июль 2026","Август 2026","Окт–ноя 2026"],rows);
 }
