@@ -15,6 +15,7 @@ header{background:linear-gradient(135deg,#C8702A,#8B5A2B);color:#FFF6E8;padding:
 .wrap{max-width:1180px;margin:0 auto}
 h1{margin:0 0 8px;font-size:1.45rem;line-height:1.2}
 .meta{font-size:.88rem;opacity:.95;display:grid;gap:2px}
+.meta .sched{display:inline-block;justify-self:start;margin:6px 0 2px;padding:5px 12px;border-radius:8px;background:#FFF4DF;color:#5C3A1E;font-size:1rem;opacity:1;border:2px solid #E3B778}
 main{padding:14px 12px}
 section{margin:0 0 18px}
 h2{font-size:1.2rem;margin:20px 0 10px;color:var(--brown)}
@@ -108,8 +109,9 @@ html.expired body>#expiredMsg{display:flex!important;min-height:100vh;align-item
 <div class="meta">
 <span>ИТЛЕ Стейк-кафе Меридианная («Стейки и Фэмели»), Казань</span>
 <span>Период базы: октябрь–ноябрь 2026 (61 день)</span>
-<span>Источник: iiko ИТЛЕ (сервер «meridian») и годовой ОПиУ 2026; расчёт V4</span>
-<span>Дата: 13.12.2026 · суммы в ₽ и тыс. ₽ за месяц · прибыль точки до расходов УК и цехов</span>
+<span class="sched"><b>Режим работы: вс–чт 11:00–22:00 (11 ч), пт–сб 11:00–23:00 (12 ч)</b></span>
+<span>Источник: iiko ИТЛЕ (сервер «meridian») и годовой ОПиУ 2026; расчёт V7</span>
+<span>Дата: 17.12.2026 · суммы в ₽ и тыс. ₽ за месяц · прибыль точки до расходов УК и цехов</span>
 </div></div></header>
 <main><div class="wrap">
 
@@ -187,7 +189,7 @@ html.expired body>#expiredMsg{display:flex!important;min-height:100vh;align-item
 <div class="tw" id="t-ass"></div>
 </section>
 
-<footer>Источник базовых цифр: файл Меридианная_безубыточность_билет_V4.xlsx (iiko ИТЛЕ, годовой ОПиУ 2026). Калькулятор не отправляет данные: весь расчёт идёт в вашем браузере.<br>Ссылка действует до 23.12.2026 · Версия V6</footer>
+<footer>Источник базовых цифр: файл Меридианная_безубыточность_билет_V4.xlsx (iiko ИТЛЕ, годовой ОПиУ 2026). Калькулятор не отправляет данные: весь расчёт идёт в вашем браузере.<br>Ссылка действует до 23.12.2026 · Версия V7</footer>
 </div></main>
 
 <div id="bar"><div class="in">
@@ -216,8 +218,13 @@ var ROWS=[
 var K={basket:568.363005235413,loss:0.045854955805348,tax:0.015,acq:0.0145152391299196,agg:0.0174094466161607,aggDel:580326.72/2063097,
  hallShare:0.932177654055422,guestsMonth:7881.40710382514,fixed:7249326.69,
  factMenuPerGuest:2108.94679299,factMarginPerGuest:1415.55986175187,factProfit:3907276.86030089,factRevenue:16621468.2358607,
- factHallRevPerSeat:31267226.01/7648,dowPerMonth:365/12/7,daysMonth:365/12,open:9,close:23,split:17};
+ factHallRevPerSeat:31267226.01/7648,dowPerMonth:365/12/7,daysMonth:365/12,open:11,close:22,closeWE:23,split:17};
 var DEF={markup:1,basket:1,t1:200,t2:300,t3:400,l1:0.6,l2:0.6,l3:0.7,limit:2,tables:50,gpt:1.92651673640167,fixedGrowth:0,sunSat:false,ceiling:0.85};
+function hoursOfRow(r){
+ if(r.period==="до 17:00")return K.split-K.open;
+ var we=r.dow==="Пятница"||r.dow==="Суббота";
+ return (we?K.closeWE:K.close)-K.split;
+}
 function slotOf(r,sunSat){
  if(r.period==="до 17:00")return 1;
  var sat=r.dow==="Пятница"||r.dow==="Суббота"||(r.dow==="Воскресенье"&&sunSat);
@@ -232,20 +239,18 @@ function calc(p){
  var mSlot=tickets.map(function(t){return mHall+t*tShare;});
  var fixed=K.fixed*(1+p.fixedGrowth);
  var delGuests=K.guestsMonth*(1-K.hallShare),mdel=mDel*delGuests;
- var hoursOf=function(s){return s===1?K.split-K.open:K.close-K.split;};
- var maxSeat=function(s){return hoursOf(s)/p.limit;};
- var maxDay=(K.close-K.open)/p.limit;
+ var maxDay=(5*((K.split-K.open)+(K.close-K.split))+2*((K.split-K.open)+(K.closeWE-K.split)))/7/p.limit;
  var R=0,T=0,Qsum=0,sumN=0,sumL=0,sumG=0,scGuests=0,scMenu=0,scTick=0,scMargin=0,scSeatMonth=0,overScn=0;
- var perSlot=[0,1,2].map(function(){return{days:0,guests:0,seats:0};});
+ var perSlot=[0,1,2].map(function(){return{days:0,guests:0,seats:0,rows:0,Lsum:0};});
  var rows=ROWS.map(function(r){
-  var s=slotOf(r,p.sunSat),L=maxSeat(s),Q=(r.guests/r.days)*K.dowPerMonth,N=r.seats/r.days;
+  var s=slotOf(r,p.sunSat),L=hoursOfRow(r)/p.limit,Q=(r.guests/r.days)*K.dowPerMonth,N=r.seats/r.days;
   R+=Q*mSlot[s-1];T+=L*p.tables*p.gpt*K.dowPerMonth*mSlot[s-1];
   Qsum+=Q;sumN+=N;sumL+=L;
   var seatsDayScn=loads[s-1]*L*p.tables,gDay=seatsDayScn*p.gpt,gMonth=gDay*K.dowPerMonth;
   sumG+=seatsDayScn;scGuests+=gMonth;scMenu+=gMonth*menuRev;scTick+=gMonth*tickets[s-1];scMargin+=gMonth*mSlot[s-1];
   scSeatMonth+=seatsDayScn*K.dowPerMonth;
   if(loads[s-1]>p.ceiling)overScn+=1;
-  var ps=perSlot[s-1];ps.days+=r.days;ps.guests+=r.guests;ps.seats+=r.seats;
+  var ps=perSlot[s-1];ps.days+=r.days;ps.guests+=r.guests;ps.seats+=r.seats;ps.rows+=1;ps.Lsum+=L;
   return{slot:s,L:L,loadFact:N/p.tables/L};
  });
  var n0=fixed-mdel,n1=fixed+K.factProfit-mdel;
@@ -254,7 +259,7 @@ function calc(p){
  var k0=n0/R,k1=n1/R,uni0=n0/T,uni1=n1/T;
  var factGuestsDay=Qsum/K.daysMonth,seatsFactDay=sumN/7/p.tables;
  var slots=perSlot.map(function(ps,i){
-  var L=maxSeat(i+1),seatTable=ps.seats/ps.days/p.tables,loadF=seatTable/L,gF=ps.guests/ps.days;
+  var L=ps.Lsum/ps.rows,seatTable=ps.seats/ps.days/p.tables,loadF=seatTable/L,gF=ps.guests/ps.days;
   return{slot:i+1,ticket:tickets[i],maxSeat:L,loadFact:loadF,loadScn:loads[i],seatScn:loads[i]*L,
    load0:loadF*k0,seat0:loadF*k0*L,load1:loadF*k1,seat1:loadF*k1*L,seatFact:seatTable,
    gFact:gF,g0:gF*k0,g1:gF*k1,gScn:loads[i]*L*p.tables*p.gpt};
@@ -277,7 +282,7 @@ function profitAtUniform(p,x){
  var menuRev=K.basket*p.basket*(1+p.markup),cost=K.basket*p.basket*(1+K.loss),mDel=menuRev*(hallShare-K.aggDel)-cost,mHall=menuRev*hallShare-cost;
  var m=mDel*K.guestsMonth*(1-K.hallShare);
  ROWS.forEach(function(r){
-  var s=slotOf(r,p.sunSat),L=(s===1?K.split-K.open:K.close-K.split)/p.limit;
+  var s=slotOf(r,p.sunSat),L=hoursOfRow(r)/p.limit;
   m+=x*L*p.tables*p.gpt*K.dowPerMonth*(mHall+tk[s-1]*tShare);
  });
  return m-K.fixed*(1+p.fixedGrowth);
@@ -472,7 +477,7 @@ function render(){
   "Цена меню = себестоимость корзины × (1 + наценка). Корзина 100 % значит тот же набор блюд, что сейчас: "+fmt(K.basket,0)+" ₽ себестоимости на гостя по ТТК.",
   "Маржа с гостя зала = цена меню минус налог 1,5 %, эквайринг и себестоимость с потерями 4,6 %, плюс билет минус налог и эквайринг.",
   "Комиссия агрегаторов = "+fmt(K.aggDel*100,1)+" "+N+"% выручки меню доставки и самовывоза (по V4: 580 326,72 "+N+"₽ комиссии на 2 063 097 "+N+"₽ выручки доставки и самовывоза за окт–ноя). Она вычитается только у гостей доставки и самовывоза, поэтому с ростом зала не растёт.",
-  "Максимум посадок на стол в слоте = часы слота ÷ лимит посадки. Зал открыт с 09:00 до 23:00, граница слотов 17:00. Загрузка = посадок на стол ÷ максимум.",
+  "Максимум посадок на стол в слоте = часы слота ÷ лимит посадки. Для гостей зал работает с 11:00 до 22:00 в вс–чт и до 23:00 в пт–сб, граница слотов 17:00: слот 1 (11:00–17:00) — 6 ч, слот 2 (вс–чт после 17:00) — 5 ч, слот 3 (пт–сб после 17:00) — 6 ч; максимум посадок на стол в день 5,5 в вс–чт и 6,0 в пт–сб, в среднем за неделю 5,64 (V7). Загрузка = посадок на стол ÷ максимум.",
   "Гостей зала = посадки × столы × гостей за столом. Доставка и самовывоз (около "+fmt(r.delGuests,0)+" гостей в месяц) билет не платят, их поток как в факте.",
   "Прибыль точки = маржинальный доход минус постоянные расходы, до расходов УК и цехов.",
   "Для нуля и для текущей прибыли поток гостей зала растёт одинаково во всех слотах: берём факт и умножаем на нужное число раз."
@@ -498,9 +503,9 @@ function buildAssump(){
 
 /* ---------- ориентир: август 2026 (факт iiko, V5 «Загрузка лето») ---------- */
 var HIST={
- aug:{name:"Август 2026 (факт)",loads:[0.442258064516129,0.44030303030303,0.565925925925926],seats:3.19935483870968,load:0.45705069124424,guests:303.483870967742,check:2173.63321641156,gSlot:[166.612903225806,125.318181818182,165.111111111111]},
- jul:{name:"Июль 2026 (факт)",seats:2.9,load:0.414285714285714,guests:273.41935483871,check:2134.03474398301},
- aut:{name:"Октябрь–ноябрь 2026 (факт)",loads:[0.370409836065574,0.295658914728682,0.452592592592593],seats:2.50754098360656,load:0.358220140515223,guests:241.540983606557,check:2122.11388692819,gSlot:[142.918032786885,83.2790697674419,135.277777777778]}
+ aug:{name:"Август 2026 (факт)",loads:[0.589677419354839,0.528363636363636,0.565925925925926],seats:3.19935483870968,load:0.566943699731903,guests:303.483870967742,check:2173.63321641156,gSlot:[166.612903225806,125.318181818182,165.111111111111]},
+ jul:{name:"Июль 2026 (факт)",seats:2.9,load:0.513924050632911,guests:273.41935483871,check:2134.03474398301},
+ aut:{name:"Октябрь–ноябрь 2026 (факт)",loads:[0.493879781420765,0.354790697674419,0.452592592592593],seats:2.50754098360656,load:0.444374340437019,guests:241.540983606557,check:2122.11388692819,gSlot:[142.918032786885,83.2790697674419,135.277777777778]}
 };
 function applyPreset(key){
  var l=HIST[key].loads;
